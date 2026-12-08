@@ -1,0 +1,22 @@
+{
+  "source": "https://sunny-faun-25d4bb.netlify.app/",
+  "recoveredAt": "2026-10-13",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "ee9d9bfbca4ffd5bca3ffab18ccd1a39b58e13a15e1a4fb77673e9943c3666a6"
+    },
+    {
+      "path": "styles.css",
+      "sha256": "32240a79fc15cf72c003178512e9129ee8a6a62f21fab71b79afc9a6296f69b5"
+    },
+    {
+      "path": "app.js",
+      "sha256": "bc92a8c40bc6ccf4c8002ee60e8c41f9ad958ae83030f9095fd64ef7c9400fbe"
+    },
+    {
+      "path": "vendor/opencc-t2cn.js",
+      "sha256": "7278fa6398f59a79075e7768db4f2a78cab228541703a1d590022c19e233419f"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="表达宇宙——把每一个想说清楚的问题，练成自己的语言。" />
+    <title>表达宇宙 · 沟通表达训练空间</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="paper-noise" aria-hidden="true"></div>
+    <button class="menu-trigger" id="menuTrigger" aria-label="打开导航">
+      <span class="brand-orbit">表</span>
+      <span class="menu-trigger-copy"><b>表达宇宙</b><small>点击展开</small></span>
+    </button>
+    <aside class="side-nav" id="sideNav" aria-hidden="true">
+      <button class="brand side-brand" data-view="universe" aria-label="返回表达宇宙">
+        <span class="brand-orbit">表</span>
+        <span class="brand-copy"><b>表达宇宙</b><small>把话说进心里去</small></span>
+      </button>
+      <div class="side-manifesto"><b>有些话，<em>多说几遍</em><br />才会成为你的话。</b><span>MY EXPRESSION<br />UNIVERSE</span></div>
+      <nav class="nav-tabs" aria-label="主导航">
+        <button class="nav-tab active" data-view="universe"><span>01</span>我的宇宙</button>
+        <button class="nav-tab" data-view="records"><span>02</span>练习记录</button>
+        <button class="nav-tab" data-view="ability"><span>03</span>表达能力</button>
+        <button class="nav-tab" data-view="settings"><span>04</span>宇宙设定</button>
+      </nav>
+      <button class="collapse-nav" id="collapseNav">收起导航 ←</button>
+    </aside>
+    <div class="side-scrim" id="sideScrim"></div>
+
+    <main>
+      <section class="view active" id="universeView">
+        <div class="universe-floatbar">
+          <p><b>MY UNIVERSE</b><span id="questionCount">0 颗问题正在漂浮</span></p>
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="搜索问题" aria-label="搜索问题" />
+          </label>
+        </div>
+
+        <div class="space-wrap" id="spaceWrap" tabindex="0" aria-label="可拖动探索的问题宇宙">
+          <canvas id="trailCanvas" aria-hidden="true"></canvas>
+          <div class="birth-layer" id="birthLayer" aria-hidden="true"></div>
+          <div class="universe-world" id="universeWorld">
+            <div class="space-deco deco-star">✦</div>
+            <div class="space-deco deco-arrow">再往那边<br />也有宇宙 →</div>
+            <div class="space-deco deco-ring"></div>
+            <div class="space-deco deco-note">DRAG TO WANDER<br />拖动空白处漫游</div>
+            <div class="bubble-field" id="bubbleField"></div>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-planet">？<span></span></div>
+            <p>你的宇宙还是空的</p>
+            <h2>先放进一个<br />你想说清楚的问题</h2>
+            <button class="rough-button coral" id="emptyAddBtn">创建第一个问题 ↗</button>
+            <small>比如：怎样向别人介绍我正在做的事？</small>
+          </div>
+          <div class="search-empty" id="searchEmpty">没有找到这颗问题星球<br /><small>换一个关键词试试</small></div>
+          <form class="question-launcher" id="questionLauncher">
+            <button class="launcher-plus" id="launcherPlus" type="button" aria-label="放进一个问题">＋</button>
+            <div class="launcher-input-wrap">
+              <label for="quickQuestion">放进一个想说清楚的问题</label>
+              <input id="quickQuestion" maxlength="160" autocomplete="off" placeholder="写下你的问题……" />
+              <button class="launcher-send" type="submit">发送 ↗</button>
+            </div>
+            <span class="launcher-hint">放进一个问题</span>
+          </form>
+          <div class="legend">
+            <span>每颗问题各有颜色 · 练习越多越深</span>
+            <i class="tone t0"></i><i class="tone t1"></i><i class="tone t2"></i><i class="tone t3"></i>
+          </div>
+          <div class="pan-guide" id="panGuide"><span>✥</span><b>拖动空白处探索宇宙</b><button id="recenterUniverse" type="button">回到中心</button></div>
+        </div>
+      </section>
+
+      <section class="view content-view" id="recordsView">
+        <div class="page-heading">
+          <div><p class="eyebrow">PRACTICE ARCHIVE / 说过的话都有回声</p><h1>练习记录</h1></div>
+          <p class="scribble-note">不是标准答案<br />是更好的下一次 ↘</p>
+        </div>
+        <div class="record-summary" id="recordSummary"></div>
+        <div class="record-list" id="recordList"></div>
+      </section>
+
+      <section class="view content-view" id="abilityView">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR VOICE, GROWING / 看见表达的变化</p><h1>我的表达力</h1></div>
+          <p class="scribble-note">慢一点没关系<br />清楚一点就很好 ✦</p>
+        </div>
+        <div class="ability-layout">
+          <div class="score-poster">
+            <span>综合表达分</span><strong id="averageScore">--</strong><small>/ 100</small>
+            <div class="score-sun" aria-hidden="true"></div>
+          </div>
+          <div class="ability-bars" id="abilityBars"></div>
+          <div class="practice-stats" id="practiceStats"></div>
+        </div>
+      </section>
+
+      <section class="view content-view settings-view" id="settingsView">
+        <div class="page-heading settings-heading">
+          <div><p class="eyebrow">DEFINE YOUR UNIVERSE / 让 AI 更懂你的处境</p><h1>宇宙设定</h1></div>
+          <p class="scribble-note">背景越清楚<br />建议越像为你而写 ↘</p>
+        </div>
+        <div class="context-intro">
+          <div><b>01</b><span>选择想练习的方向</span></div><i>→</i>
+          <div><b>02</b><span>补充真实背景</span></div><i>→</i>
+          <div><b>03</b><span>AI 自动匹配</span></div>
+          <p>不需要一次填完。至少告诉 AI「和谁沟通、发生了什么、想达成什么」，反馈就会更贴近现实。</p>
+        </div>
+        <div class="settings-layout">
+          <section class="role-section">
+            <div class="section-title"><span>STEP 01</span><h2>你想练习什么？</h2><small>可以多选</small></div>
+            <div class="role-grid" id="roleGrid"></div>
+            <form class="custom-role-form" id="customRoleForm">
+              <input id="customRoleName" maxlength="20" placeholder="没有合适的？写一个自己的方向" />
+              <button type="submit">＋ 加入宇宙</button>
+            </form>
+          </section>
+          <section class="profile-section" id="profileSection"></section>
+        </div>
+        <section class="preference-library" id="preferenceLibrary"></section>
+        <div class="privacy-note"><b>你的资料如何被使用？</b><p>资料保存在当前浏览器。只有提交回答请求 AI 评价时，当前角色的背景才会一并发送；请不要填写身份证号、银行卡号或详细住址。</p></div>
+      </section>
+    </main>
+
+    <aside class="drawer" id="questionDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-drawer></div>
+      <div class="drawer-panel">
+        <button class="close-button" data-close-drawer aria-label="关闭">×</button>
+        <p class="eyebrow" id="drawerEyebrow">NEW QUESTION / 新问题</p>
+        <h2 id="drawerTitle">把一个问题<br />放进宇宙</h2>
+        <form id="questionForm">
+          <input type="hidden" id="questionId" />
+          <label><span>你想练习什么？<b>*</b></span><textarea id="questionText" required maxlength="160" placeholder="例如：怎样让别人快速理解我的想法？"></textarea></label>
+          <div class="form-row">
+            <label><span>使用场景 <small>选填</small></span><input id="questionScene" maxlength="40" placeholder="项目沟通 / 日常聊天" /></label>
+            <label><span>你要说给谁听 <small>选填</small></span><input id="questionAudience" maxlength="40" placeholder="同事 / 朋友 / 普通人" /></label>
+          </div>
+          <button class="rough-button yellow wide" type="submit">好，让它漂起来 ↗</button>
+        </form>
+      </div>
+    </aside>
+
+    <aside class="drawer" id="answerDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-answer></div>
+      <div class="drawer-panel answer-panel">
+        <button class="close-button" data-close-answer aria-label="关闭">×</button>
+        <div id="answerStage"></div>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="vendor/opencc-t2cn.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

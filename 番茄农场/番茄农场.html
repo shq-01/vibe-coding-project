@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>番茄农场 · Tomato Farm</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+KuaiLe&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:#4A3524;background:#9DBE77;user-select:none;
+}
+:root{
+  --paper:#FBF2DE;--paper2:#F2E2BE;--line:#6B4B32;--ink:#4A3524;
+  --muted:#8A6B4F;--green:#7FA85C;--green-d:#4F7038;--gold:#E5A63C;
+}
+/* ================= 场景 ================= */
+.stage{position:fixed;inset:0;overflow:hidden;background:#A6C77C}
+.scene{width:100%;height:100%;display:block}
+.bgimg{transition:opacity .9s ease}
+.bed{cursor:pointer}
+.bed:hover .bed-top{filter:brightness(1.07)}
+.bed:hover .lift{transform:translateY(-4px)}
+.lift{transition:transform .2s cubic-bezier(.3,1.2,.5,1);transform-box:fill-box;transform-origin:center bottom}
+.crop-img{transform-box:fill-box;transform-origin:center bottom;filter:drop-shadow(0 5px 4px rgba(60,40,20,.22))}
+.crop-img{animation:sway 4.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.plus-anim{animation:breathe 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+.tag-anim{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* 养分光点 */
+.ndot{cursor:pointer;animation:floatDot 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ndot:hover{filter:drop-shadow(0 0 8px rgba(255,244,190,.95)) brightness(1.06)}
+@keyframes floatDot{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ndot-halo{animation:pulse 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.28;transform:scale(1)}50%{opacity:.55;transform:scale(1.18)}}
+
+/* 水滴 */
+.leaf-pop{animation:leafUp .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes leafUp{0%{opacity:0;transform:translateY(8px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translateY(-52px) scale(1)}}
+
+/* 环境动物 */
+.bfly{animation:bflyPath 17s ease-in-out infinite}
+@keyframes bflyPath{
+  0%{transform:translate(0,0)}
+  18%{transform:translate(70px,-46px)}
+  36%{transform:translate(150px,6px)}
+  54%{transform:translate(96px,58px)}
+  72%{transform:translate(24px,26px)}
+  88%{transform:translate(-42px,-16px)}
+  100%{transform:translate(0,0)}
+}
+.bfly-wing{animation:wing 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wing{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72)}}
+.bee{animation:beePath 11s linear infinite}
+@keyframes beePath{
+  0%{transform:translate(0,0)}
+  20%{transform:translate(-56px,-30px)}
+  40%{transform:translate(-96px,18px)}
+  60%{transform:translate(-30px,44px)}
+  80%{transform:translate(46px,10px)}
+  100%{transform:translate(0,0)}
+}
+.fish-jump{animation:fishJump 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fishJump{
+  0%,72%{opacity:0;transform:translate(0,18px) rotate(0deg) scale(.9)}
+  76%{opacity:1;transform:translate(0,-8px) rotate(-18deg) scale(1)}
+  82%{opacity:1;transform:translate(10px,-46px) rotate(-46deg) scale(1)}
+  88%{opacity:1;transform:translate(20px,-18px) rotate(28deg) scale(1)}
+  93%{opacity:0;transform:translate(26px,16px) rotate(52deg) scale(.9)}
+  100%{opacity:0;transform:translate(0,18px) rotate(0deg) scale(.9)}
+}
+.fish-splash{animation:splashRing 9s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes splashRing{
+  0%,74%{opacity:0;transform:scale(.3)}
+  78%{opacity:.6;transform:scale(.6)}
+  88%{opacity:0;transform:scale(1.5)}
+  100%{opacity:0;transform:scale(.3)}
+}
+/* 风纹 */
+.wind-line{animation:windSweep 14s linear infinite}
+@keyframes windSweep{
+  0%{opacity:0;transform:translate(-300px,0)}
+  12%{opacity:.3}
+  60%{opacity:.2}
+  100%{opacity:0;transform:translate(1700px,-30px)}
+}
+.warm{transition:opacity .6s ease}
+#animals.winter-hide .warm{opacity:0}
+/* 季节粒子 */
+.petal{animation:fall linear infinite}
+@keyframes fall{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg)}
+  10%{opacity:.95}
+  90%{opacity:.9}
+  100%{opacity:0;transform:translate(60px,980px) rotate(360deg)}
+}
+@keyframes fallSoft{
+  0%,100%{opacity:0;transform:translate(0,0)}
+  40%{opacity:.95;transform:translate(16px,-26px)}
+  70%{opacity:.5;transform:translate(-10px,-8px)}
+}
+
+/* ================= 顶部 ================= */
+.hud{position:fixed;left:0;right:0;top:0;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;pointer-events:none;z-index:20}
+.hud > *{pointer-events:auto}
+.sign{
+  background:linear-gradient(180deg,#FDF6E6,#F3E2C0);
+  border:3px solid var(--line);border-radius:16px;padding:9px 22px 10px;
+  box-shadow:0 5px 0 rgba(107,75,50,.85),0 12px 22px rgba(60,40,20,.2);position:relative;
+}
+.sign::before,.sign::after{content:"";position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:#C89A63;border:2px solid var(--line);transform:translateY(-50%)}
+.sign::before{left:8px}.sign::after{right:8px}
+.sign-title{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:20px;line-height:1.1;color:#3E2A1B;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.sign-title i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:1px;color:#fff;background:#8FBF63;border-radius:99px;padding:2px 8px;border:2px solid #4F7038}
+.sign-sub{font-size:11.5px;color:#937350;font-weight:700;margin-top:3px;letter-spacing:.3px}
+.hud-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{
+  display:flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 7px;
+  background:linear-gradient(180deg,#FDF6E6,#F3E2C0);border:3px solid var(--line);border-radius:14px;
+  box-shadow:0 5px 0 rgba(107,75,50,.85),0 10px 18px rgba(60,40,20,.16);
+  font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;
+}
+.pill img{width:24px;height:24px;object-fit:contain}
+.pill.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.icon-btn{
+  width:42px;height:42px;border-radius:13px;cursor:pointer;background:linear-gradient(180deg,#FDF6E6,#F3E2C0);
+  border:3px solid var(--line);box-shadow:0 5px 0 rgba(107,75,50,.85);color:#6B4B32;font-size:16px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;font-family:inherit;transition:transform .12s,box-shadow .12s;
+}
+.icon-btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(107,75,50,.85)}
+
+/* ================= 左侧图标坞 ================= */
+.dock{
+  position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:24;
+  display:flex;flex-direction:column;gap:6px;padding:9px 8px;
+  background:linear-gradient(180deg,#E9CFA2,#DDBE8B);
+  border:3px solid var(--line);border-radius:20px;
+  box-shadow:0 6px 0 rgba(107,75,50,.9),0 16px 30px rgba(60,40,20,.26);
+}
+
+@media (max-height: 830px){
+  .dock{gap:4px;padding:7px 6px;border-radius:17px}
+  .dock-btn{width:52px;padding:4px 3px}
+  .dock-btn .ico{width:32px;height:32px}
+  .dock-btn .lb{font-size:9.5px}
+}
+.dock-btn{
+  position:relative;border:none;background:transparent;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px;border-radius:13px;
+  transition:transform .15s,background .15s;width:58px;
+}
+.dock-btn:hover{background:rgba(255,255,255,.5)}
+.dock-btn:active{transform:scale(.95)}
+.dock-btn .ico{width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.dock-btn .ico img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(80,50,20,.2))}
+.dock-btn .lb{font-size:10.5px;font-weight:900;color:#5A3E23;letter-spacing:.4px}
+.dock-btn.on{background:rgba(255,255,255,.72)}
+.bd{position:absolute;top:1px;right:5px;min-width:17px;height:17px;border-radius:99px;background:#D9533F;border:2px solid #FDF6E6;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 3px;line-height:1}
+.bd.on{display:flex}
+.bd.gold{background:#F2C14E;color:#5A3E23;font-size:12px}
+/* 计时中：图标变环形 */
+.dock-btn.running .ico img{opacity:.35}
+.ring-mini{position:absolute;top:5px;left:9px;width:38px;height:38px;display:none;pointer-events:none}
+.dock-btn.running .ring-mini{display:block}
+.ring-mini svg{transform:rotate(-90deg)}
+.ring-mini .b{fill:none;stroke:rgba(107,75,50,.25);stroke-width:4}
+.ring-mini .f{fill:none;stroke:#5F8F42;stroke-width:4;stroke-linecap:round}
+.tminus{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:900;color:#3E5C2A;display:none;font-variant-numeric:tabular-nums}
+.dock-btn.running .tminus{display:block}
+
+/* ================= 专注小面板 ================= */
+.pop{
+  position:fixed;z-index:34;background:linear-gradient(180deg,#FDF6E6,#F6E8CB);
+  border:3px solid var(--line);border-radius:20px;
+  box-shadow:0 7px 0 rgba(107,75,50,.9),0 18px 36px rgba(50,32,14,.3);
+  opacity:0;pointer-events:none;transform:translateY(-6px) scale(.96);
+  transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1);padding:14px;
+}
+.pop.open{opacity:1;pointer-events:auto;transform:none}
+.pop-focus{left:96px;top:50%;margin-top:-150px;width:262px}
+.pop-season{left:96px;top:50%;margin-top:-96px;width:230px}
+.pop h4{margin:0 0 3px;font-family:"ZCOOL KuaiLe",sans-serif;font-size:16px;color:#3E2A1B;letter-spacing:.5px}
+.pop .sub{font-size:10.5px;color:#A07F58;font-weight:700;margin-bottom:10px}
+.dur-row{display:flex;gap:5px;margin-bottom:12px}
+.dur-row button{
+  flex:1;border:2.5px solid var(--line);background:#F3E2C0;border-radius:11px;padding:6px 0;
+  font-family:inherit;font-weight:900;color:#8A6B4F;cursor:pointer;font-size:11px;line-height:1.25;
+  box-shadow:0 3px 0 rgba(107,75,50,.45);transition:.15s;
+}
+.dur-row button b{display:block;font-size:14px;font-family:"ZCOOL KuaiLe",sans-serif;color:inherit}
+.dur-row button.on{background:linear-gradient(180deg,#D7EBB9,#A9CE84);color:#33531F;box-shadow:0 3px 0 #4F7038}
+.big-time{
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:40px;line-height:1;text-align:center;
+  color:#3E2A1B;font-variant-numeric:tabular-nums;margin:2px 0 4px;
+}
+.reward{text-align:center;font-size:10.5px;font-weight:800;color:#4F7038;margin-bottom:12px}
+.reward img{width:12px;height:12px;vertical-align:-2px;margin-right:2px}
+.pop-btns{display:flex;gap:7px}
+.pop-btns .btn{flex:1;padding:10px 0;font-size:13px}
+.season-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.season-row button{
+  display:flex;align-items:center;gap:6px;border:2.5px solid #E0C9A2;background:#FFFCF2;border-radius:12px;
+  padding:8px;font-family:inherit;font-size:12px;font-weight:900;line-height:1;color:#5A3E23;cursor:pointer;transition:.15s;
+}
+.season-row button:hover{border-color:#8FC26A;transform:translateY(-2px)}
+.season-row button.on{border-color:#4F7038;background:#E9F3DA}
+.season-row i{width:14px;height:14px;border-radius:50%;border:2px solid #6B4B32;flex:none;display:block}
+
+/* ================= 侧边抽屉 ================= */
+.sheet{
+  position:fixed;right:0;top:0;width:min(560px, 100vw);height:100dvh;z-index:45;
+  transform:translateX(106%);transition:transform .44s cubic-bezier(.22,1.02,.36,1);
+  display:flex;flex-direction:column;
+  background:
+    radial-gradient(110% 70% at 100% 0%, rgba(255,255,255,.7), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#FDF6E6 0%,#F8EBD3 45%,#F2E0BC 100%);
+  border-radius:26px 0 0 26px;
+  box-shadow:-16px 0 44px rgba(40,26,12,.28);
+  border-left:3px solid rgba(107,75,50,.45);
+}
+.sheet.open{transform:translateX(0)}
+.sheet-head{flex:none;padding:16px 0 0}
+.head-in{width:100%;padding:0 24px;display:flex;align-items:center;gap:12px;position:relative}
+.head-in::after{content:"";position:absolute;left:24px;right:24px;bottom:-12px;height:2px;background:linear-gradient(90deg,#E0CBA6,rgba(224,203,166,0))}
+.sheet-head h2{margin:0;font-family:"ZCOOL KuaiLe",sans-serif;font-size:26px;color:#3E2A1B;letter-spacing:1.5px;flex:1}
+.sheet-close{
+  width:38px;height:38px;border-radius:12px;border:2.5px solid var(--line);background:#F5E5C4;color:#5A3E23;
+  font-size:18px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;
+  font-family:inherit;box-shadow:0 3px 0 rgba(107,75,50,.85);flex:none;
+}
+.sheet-close:active{transform:translateY(3px);box-shadow:0 0 0 rgba(107,75,50,.85)}
+.sheet-body{overflow-y:auto;padding:20px 22px 14px;flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+.sheet-inner{width:100%}
+.sheet-foot{
+  flex:none;margin-top:auto;border-top:2px dashed #E0CBA6;background:rgba(255,255,255,.35);
+  display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;flex:none;
+  font-size:12.5px;font-weight:700;color:#937350;
+}
+.sheet-foot{padding:10px 18px}
+.sheet-foot span{display:flex;align-items:baseline;gap:3px}
+.sheet-foot b{font-family:"Noto Sans SC",sans-serif;font-weight:900;font-size:15px;color:#3E2A1B;margin:0 2px}
+.sheet-body::-webkit-scrollbar{width:7px}
+.sheet-body::-webkit-scrollbar-thumb{background:#DCC49C;border-radius:99px}
+.sec-t{font-size:12.5px;font-weight:900;color:#A07F58;letter-spacing:1.6px;margin:11px 0 8px;display:flex;align-items:center;gap:10px}
+.sec-t::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,#E0CBA6,transparent)}
+.grid{display:grid;gap:12px}
+.g-land{grid-template-columns:repeat(3,1fr)}
+.g-land .tile{padding:11px 8px}
+.g-seed .tile,.g-barn .tile{padding:12px 8px}
+.g-seed .tile img,.g-barn .tile img{width:62px;height:62px;margin-bottom:6px}
+.g-seed{grid-template-columns:repeat(2,1fr)}
+.g-barn{grid-template-columns:repeat(2,1fr)}
+@media (max-width: 620px){
+  .g-land{grid-template-columns:repeat(2,1fr)}
+}
+.tile{
+  background:#FFFCF2;border:2px solid #EBD8B4;border-radius:18px;padding:16px 10px;text-align:center;
+  cursor:pointer;transition:.16s;position:relative;
+}
+.tile:hover{border-color:#8FC26A;transform:translateY(-3px);box-shadow:0 8px 16px rgba(140,100,60,.15)}
+.tile.disabled{opacity:.5;cursor:not-allowed}
+.tile.disabled:hover{transform:none;border-color:#EBD8B4;box-shadow:none}
+.tile img{width:62px;height:62px;object-fit:contain;display:block;margin:0 auto 8px}
+.tile b{display:block;font-size:15px;font-weight:900;color:#3E2A1B;line-height:1.3}
+.tile span{display:block;font-size:12px;color:#A07F58;font-weight:700;margin-top:4px;line-height:1.5}
+.tile .pr{
+  display:inline-flex;align-items:center;gap:3px;margin-top:5px;background:#F7EAD0;border-radius:99px;
+  padding:4px 12px;font-size:13px;font-weight:900;color:#8A5A18;
+}
+.tile .pr img{width:15px;height:15px;margin:0;display:inline-block}
+.tile.owned{background:#EFF6E4;border-color:#BED3A1}
+.tile.owned b{color:#4F7038}
+.land-num{font-family:"ZCOOL KuaiLe",sans-serif;font-size:32px;color:#8A6B4F;line-height:1;margin:10px 0 8px}
+/* 任务 */
+.todo-in{display:flex;gap:8px;margin:6px 0 12px}
+.todo-in input{
+  flex:1;min-width:0;height:52px;border-radius:13px;border:2.5px solid #E0C9A2;background:#FFFCF2;
+  padding:0 18px;font-family:inherit;font-size:15px;color:#3E2A1B;outline:none;font-weight:600;transition:.18s;
+}
+.todo-in input::placeholder{color:#BCA383}
+.todo-in input:focus{border-color:#8FC26A;box-shadow:0 0 0 4px rgba(143,194,106,.2)}
+.todo-in button{
+  width:52px;height:52px;border-radius:13px;border:2.5px solid #3E5C2A;cursor:pointer;
+  background:linear-gradient(180deg,#8FC26A,#5F8F42);color:#fff;font-size:21px;font-family:inherit;
+  box-shadow:0 4px 0 #3E5C2A;line-height:1;
+}
+.todo-in button:active{transform:translateY(4px);box-shadow:0 0 0 #3E5C2A}
+.todo{display:flex;align-items:center;gap:12px;padding:15px 18px;border-radius:14px;background:#FFFCF2;border:2px solid #EBD8B4;margin-bottom:7px;transition:.16s;animation:slideIn .25s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.todo:hover{box-shadow:0 4px 12px rgba(140,100,60,.12);border-color:#D8BE91}
+.cb{width:24px;height:24px;border-radius:7px;border:2.5px solid #D6BE96;background:#fff;cursor:pointer;flex:none;position:relative;transition:.18s}
+.cb:hover{border-color:#8FC26A;transform:scale(1.08)}
+.todo.done .cb{background:linear-gradient(180deg,#8FC26A,#5F8F42);border-color:#4F7038}
+.todo.done .cb::after{content:"";position:absolute;left:5px;top:1px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(43deg)}
+.todo .txt{flex:1;font-size:15px;font-weight:700;color:#4A3524;line-height:1.4;word-break:break-all}
+.todo.done .txt{color:#B5A38C;text-decoration:line-through}
+.todo .acts{display:flex;gap:4px;opacity:0;transition:.18s}
+.todo:hover .acts{opacity:1}
+.mini-b{width:26px;height:26px;border-radius:8px;border:none;background:#F3E4C6;color:#8A6B4F;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.mini-b:hover{background:#E7D2AC;color:#4A3524}
+.mini-b.del:hover{background:#FBD9D0;color:#C0422E}
+/* 每日计划 */
+.sec-t-daily{margin-top:22px}
+.sec-hint{font-size:11px;font-weight:700;color:#BCA383;letter-spacing:0}
+.daily{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;background:#FBF3E2;border:2px dashed #DCC49C;margin-bottom:7px;transition:.16s}
+.daily:hover{border-color:#C7A575;background:#FDF7EA}
+.daily .txt{flex:1;font-size:14.5px;font-weight:700;color:#4A3524;line-height:1.4;word-break:break-all}
+.daily.done{background:#F1F6E7;border-style:solid;border-color:#C6DCA8}
+.daily.done .cb{background:linear-gradient(180deg,#8FC26A,#5F8F42);border-color:#4F7038}
+.daily.done .cb::after{content:"";position:absolute;left:5px;top:1px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(43deg)}
+.daily.done .txt{color:#7E8F5F}
+.streak{font-size:11px;font-weight:900;color:#A0662E;background:#F6E2C2;border:1.5px solid #E2C291;border-radius:99px;padding:3px 9px;flex:none;white-space:nowrap}
+.streak-new{color:#8A7A63;background:#F1E8D6;border-color:#DCCBAE}
+.daily .del{opacity:0}
+.daily:hover .del{opacity:1}
+
+/* 灵感本 */
+.sec-note{font-style:normal;font-weight:700;font-size:11px;color:#BCA383;margin-left:6px;letter-spacing:0}
+.memo-in{background:#FFFCF2;border:2px solid #EBD8B4;border-radius:16px;padding:12px 14px 10px}
+.memo-in textarea{
+  width:100%;border:none;outline:none;resize:vertical;min-height:64px;background:transparent;
+  font-family:inherit;font-size:14.5px;font-weight:700;color:#4A3524;line-height:1.75;
+}
+.memo-in textarea::placeholder{color:#BCA383;font-weight:600}
+.memo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding-top:9px;border-top:1.5px dashed #EBD8B4}
+.memo-tip{font-size:11px;font-weight:700;color:#BCA383}
+.memo-bar .btn{padding:8px 20px}
+.memo-list{display:flex;flex-direction:column;gap:9px}
+.memo-card{
+  position:relative;background:linear-gradient(180deg,#FFFBEE,#FBF1DC);border:2px solid #EBD8B4;
+  border-radius:14px;padding:11px 14px 13px;transition:.16s;
+}
+.memo-card:hover{border-color:#D8BE91;box-shadow:0 4px 12px rgba(140,100,60,.1)}
+.memo-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;color:#B39B78;letter-spacing:.4px;margin-bottom:5px}
+.memo-text{font-size:14px;font-weight:700;color:#4A3524;line-height:1.72;word-break:break-word;white-space:normal;cursor:text;border-radius:8px;padding:2px 4px;margin:-2px -4px;transition:background .16s}
+.memo-text:hover{background:#F6EFD9}
+.memo-edit{
+  display:block;width:100%;box-sizing:border-box;min-height:46px;resize:none;
+  font-family:inherit;font-size:14px;font-weight:700;color:#4A3524;line-height:1.72;
+  background:#FFFCF2;border:2px solid #9FC37C;border-radius:10px;
+  padding:6px 9px;outline:none;margin:0;
+}
+.memo-card.editing{border-color:#9FC37C;box-shadow:0 0 0 3px rgba(159,195,124,.22)}
+.memo-mic{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:inherit;font-size:12px;font-weight:900;color:#7A6344;
+  background:#FFF6E2;border:2px solid #EBD8B4;border-radius:12px;
+  padding:6px 11px;cursor:pointer;transition:all .16s;
+}
+.memo-mic:hover{border-color:#D8BE91;transform:translateY(-1px)}
+.memo-mic.on{background:#FBD9D0;border-color:#E4634A;color:#C0422E;animation:micPulse 1.1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(228,99,74,.35)}50%{box-shadow:0 0 0 7px rgba(228,99,74,0)}}
+.memo-del{
+  width:22px;height:22px;border-radius:7px;border:none;background:transparent;color:#B39B78;
+  font-family:inherit;font-size:14px;line-height:1;cursor:pointer;opacity:0;transition:.15s;
+}
+.memo-card:hover .memo-del{opacity:1}
+.memo-del:hover{background:#FBD9D0;color:#C0422E}
+
+.empty{text-align:center;color:#BCA383;font-size:14px;padding:60px 10px;line-height:1.9;font-weight:600}
+.empty b{display:block;font-size:30px;margin-bottom:6px;opacity:.6}
+.empty-sm{padding:26px 10px}
+.empty-sm b{font-size:24px;margin-bottom:2px}
+.hint{margin-top:16px;padding:13px 16px;border-radius:14px;border:2px dashed #DFC8A0;background:#F7EAD0;font-size:12.5px;font-weight:700;color:#937350;line-height:1.7}
+.hint b{color:#4F7038}
+.total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:16px 18px;border-radius:13px;background:#F7EAD0;border:2px dashed #DFC8A0}
+.total span{font-size:12px;font-weight:800;color:#937350}
+.total b{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:900;font-family:"Noto Sans SC",sans-serif;color:#3E2A1B;font-variant-numeric:tabular-nums}
+.total b img{width:18px;height:18px;object-fit:contain}
+
+/* 通用按钮 */
+.btn{border:none;border-radius:12px;font-family:inherit;font-weight:900;cursor:pointer;transition:transform .12s,box-shadow .12s;font-size:13px}
+.btn-green{padding:9px 18px;color:#fff;background:linear-gradient(180deg,#8FC26A,#5F8F42);border:2.5px solid #3E5C2A;box-shadow:0 4px 0 #3E5C2A;white-space:nowrap}
+.btn-green:active{transform:translateY(4px);box-shadow:0 0 0 #3E5C2A}
+.btn-gold{padding:9px 13px;color:#5A3E23;background:linear-gradient(180deg,#FBD98C,#E9B052);border:2.5px solid #6B4B32;box-shadow:0 4px 0 #6B4B32;white-space:nowrap}
+.btn-gold:active{transform:translateY(4px);box-shadow:0 0 0 #6B4B32}
+.btn-plain{padding:9px 16px;background:linear-gradient(180deg,#FBF3E2,#EEDCB9);color:#6B4B32;border:2.5px solid #6B4B32;box-shadow:0 4px 0 #6B4B32}
+.btn-plain:active{transform:translateY(4px);box-shadow:0 0 0 #6B4B32}
+.btn-red{padding:9px 16px;background:linear-gradient(180deg,#EE8A73,#D0533A);color:#fff;border:2.5px solid #8E3624;box-shadow:0 4px 0 #8E3624}
+.btn-red:active{transform:translateY(4px);box-shadow:0 0 0 #8E3624}
+.btn:disabled,.btn-gold:disabled{background:linear-gradient(180deg,#DCD0BA,#C3B49A);color:#8B7D6A;cursor:not-allowed;border-color:#8A8272;box-shadow:0 4px 0 #8A8272}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(60,42,22,.42);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(460px,100%);max-height:84vh;overflow-y:auto;padding:22px;background:linear-gradient(180deg,#FDF6E6,#F6E8CB);border:3px solid var(--line);border-radius:24px;box-shadow:0 8px 0 rgba(107,75,50,.9),0 26px 50px rgba(40,26,12,.4);animation:popin .3s cubic-bezier(.3,1.4,.5,1)}
+@keyframes popin{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.modal h3{margin:0 0 5px;font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;color:#3E2A1B}
+.modal p.sub{margin:0 0 16px;font-size:12.5px;color:#8A6B4F;line-height:1.75;font-weight:600}
+.seed-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.seed{border:2.5px solid #E0C9A2;border-radius:18px;background:#FFFCF2;padding:12px 10px;text-align:center;cursor:pointer;transition:.16s}
+.seed:hover{border-color:#8FC26A;transform:translateY(-3px);box-shadow:0 8px 16px rgba(140,100,60,.16)}
+.seed img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 6px}
+.seed b{display:block;font-size:14px;font-weight:900;color:#3E2A1B}
+.seed span{display:block;font-size:10.5px;color:#A07F58;font-weight:700;margin-top:3px;line-height:1.5}
+.seed .pr{margin-top:8px;display:inline-flex;align-items:center;gap:3px;background:#F7EAD0;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:900;color:#8A5A18}
+.seed .pr img{width:13px;height:13px;margin:0;display:inline-block}
+.seed.lock{opacity:.5;cursor:not-allowed}
+.seed.lock:hover{border-color:#E0C9A2;transform:none;box-shadow:none}
+.modal-btns{display:flex;gap:10px}
+.modal-btns .btn{flex:1;padding:12px 0;font-size:14px}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{display:flex;gap:9px;padding:9px 0;border-bottom:1.5px dashed #E7D3AE;font-size:12.5px;color:#6B5240;line-height:1.75;font-weight:600}
+.rules li:last-child{border:none}
+.rules li b{color:#3E2A1B;font-weight:900;flex:none}
+
+/* 浮字 / toast */
+.float{position:fixed;pointer-events:none;font-weight:900;font-size:19px;z-index:90;color:#EAF7D8;text-shadow:0 2px 0 #3E5C2A,0 4px 10px rgba(0,0,0,.3);animation:fup 1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fup{0%{opacity:0;transform:translate(-50%,0) scale(.7)}25%{opacity:1;transform:translate(-50%,-16px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-58px) scale(1)}}
+.toast-root{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;padding:9px 17px;border-radius:99px;background:linear-gradient(180deg,#FDF6E6,#F3E2C0);border:2.5px solid var(--line);color:#4A3524;font-size:13px;font-weight:800;box-shadow:0 4px 0 rgba(107,75,50,.85),0 10px 20px rgba(40,26,12,.2);animation:tin .32s cubic-bezier(.3,1.5,.5,1),tout .3s ease 2.2s forwards;white-space:nowrap}
+.toast img{width:18px;height:18px;object-fit:contain}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-10px) scale(.96)}}
+@media (max-width:900px){
+  .g-land{grid-template-columns:repeat(3,1fr)}
+.g-land .tile{padding:11px 8px}
+  .g-seed,.g-barn{grid-template-columns:repeat(4,1fr)}
+  .dock{left:8px;transform:translateY(-50%) scale(.9)}
+  .pop-focus,.pop-season{left:82px}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+<svg class="scene" id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="soilTop" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0%" stop-color="#A87A54"/><stop offset="100%" stop-color="#8D6242"/>
+    </linearGradient>
+    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <pattern id="soilDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="7" r="1.7" fill="#5E3A22" opacity=".3"/>
+      <circle cx="17" cy="16" r="1.3" fill="#5E3A22" opacity=".24"/>
+      <circle cx="11" cy="20" r="1" fill="#C89A63" opacity=".35"/>
+    </pattern>
+    <radialGradient id="dotHalo">
+      <stop offset="0%" stop-color="#FFF6C9" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#FFF6C9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 四季背景 -->
+  <g id="bgLayer">
+    <image class="bgimg" data-s="spring" x="0" y="0" width="1600" height="900" preserveAspectRatio="none" opacity="0" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MSsebjeZcoC1XvxWyKEcXZ4Incg"/>
+    <image class="bgimg" data-s="summer" x="0" y="0" width="1600" height="900" preserveAspectRatio="none" opacity="0" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Duoubs0D9oMgBHxVY5GcdLuKnTg"/>
+    <image class="bgimg" data-s="autumn" x="0" y="0" width="1600" height="900" preserveAspectRatio="none" opacity="0" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HsMFbDQyOonITnxbQ7Fcgzolnob"/>
+    <image class="bgimg" data-s="winter" x="0" y="0" width="1600" height="900" preserveAspectRatio="none" opacity="0" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CRJPbSroGogwbhxn5oUcjyX3nkg"/>
+  </g>
+
+  <!-- 地块 -->
+  <g id="farm"></g>
+
+  <!-- 环境小动物 -->
+  <g id="animals">
+    <!-- 蝴蝶 1 -->
+    <g class="warm" transform="translate(430,286)"><g class="bfly"><g class="bfly-wing">
+      <image href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BXeyb7SIAomVZ1x2On3cs4eanic" x="-21" y="-19" width="42" height="38"/>
+    </g></g></g>
+    <!-- 蝴蝶 2 -->
+    <g class="warm" transform="translate(1168,330)"><g class="bfly" style="animation-duration:21s;animation-delay:-6s"><g class="bfly-wing" style="animation-duration:.9s">
+      <image href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BXeyb7SIAomVZ1x2On3cs4eanic" x="-17" y="-15" width="34" height="31"/>
+    </g></g></g>
+    <!-- 蜜蜂 -->
+    <g class="warm" transform="translate(1010,252)"><g class="bee"><g class="bfly-wing" style="animation-duration:.42s">
+      <image href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ft0vbojvbo4ESIxUc3GcTvS5nkd" x="-14" y="-13" width="28" height="27"/>
+    </g></g></g>
+    <!-- 池塘里的鱼 -->
+    <g transform="translate(1036,62)" id="fishGroup">
+      <circle class="fish-splash" r="16" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+      <g class="fish-jump"><image href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EsUHb6MEKoZihOxjZKjcHk2Mn3e" x="-20" y="-13" width="40" height="26"/></g>
+    </g>
+    <!-- 风纹 -->
+    <path class="wind-line" d="M-300 210 q120 -30 240 0 t240 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0"/>
+    <path class="wind-line" style="animation-duration:21s;animation-delay:-9s" d="M-300 300 q140 -34 280 0 t280 0" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0"/>
+  </g>
+
+  <!-- 季节粒子层 -->
+  <g id="weather"></g>
+  <!-- 浇水特效层 -->
+  <g id="fx"></g>
+</svg>
+</div>
+
+<header class="hud">
+  <div class="sign">
+    <div class="sign-title">番茄农场 <i id="seasonBadge">夏</i></div>
+    <div class="sign-sub" id="signSub">今日专注 0 分钟</div>
+  </div>
+  <div class="hud-right">
+    <div class="pill" id="coinPill"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VibqbtFoUoQ11ixmaOgcPrCbnee" alt=""><span id="coinNum">0</span></div>
+    <div class="pill" id="nutPill"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KlW3bK15GoL90VxE4qNc6k3Znsh" alt=""><span id="nutNum">0</span></div>
+    <button class="icon-btn" id="btnHelp" title="玩法">?</button>
+    <button class="icon-btn" id="btnReset" title="重置">↺</button>
+  </div>
+</header>
+
+<nav class="dock">
+  <button class="dock-btn" id="btnFocus" data-pop="focus">
+    <span class="ico"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q4clbUAlmob2jHx7nDycEgjdnKc" alt=""></span>
+    <span class="lb">专注</span>
+    <span class="ring-mini"><svg width="38" height="38" viewBox="0 0 38 38"><circle class="b" cx="19" cy="19" r="16"/><circle class="f" id="dockRing" cx="19" cy="19" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/></svg></span>
+    <span class="tminus" id="dockTime">25:00</span>
+  </button>
+  <button class="dock-btn" data-sheet="todo" id="dockTodo">
+    <span class="ico"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SORtbnQHDoq6ejxCj5fc4N1Cnoe" alt=""></span>
+    <span class="lb">任务</span>
+    <i class="bd" id="bdTodo"></i>
+  </button>
+  <button class="dock-btn" data-sheet="memo" id="dockMemo">
+    <span class="ico"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GaZJbULJSoSKtVxNP2OcDnp6nce" alt=""></span>
+    <span class="lb">灵感</span>
+  </button>
+  <button class="dock-btn" data-sheet="shop" id="dockShop">
+    <span class="ico"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V6f5bAcY3odWO1x5UKLcV0Nsn7p" alt=""></span>
+    <span class="lb">商店</span>
+    <i class="bd gold" id="bdShop">+</i>
+  </button>
+  <button class="dock-btn" data-sheet="barn" id="dockBarn">
+    <span class="ico"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AhzobmXMfogJU1xIVDMcD9jKndf" alt=""></span>
+    <span class="lb">仓库</span>
+    <i class="bd" id="bdBarn"></i>
+  </button>
+  <button class="dock-btn" id="btnSeason" data-pop="season">
+    <span class="ico">
+      <svg viewBox="0 0 40 40" width="34" height="34">
+        <circle cx="20" cy="20" r="15" fill="#FBF2DE"/>
+        <path d="M20 5 A15 15 0 0 1 35 20 L20 20 Z" fill="#F4A8BC"/>
+        <path d="M35 20 A15 15 0 0 1 20 35 L20 20 Z" fill="#8FBF63"/>
+        <path d="M20 35 A15 15 0 0 1 5 20 L20 20 Z" fill="#E9954A"/>
+        <path d="M5 20 A15 15 0 0 1 20 5 L20 20 Z" fill="#9CC8E8"/>
+        <circle cx="20" cy="20" r="15" fill="none" stroke="#6B4B32" stroke-width="2.6"/>
+      </svg>
+    </span>
+    <span class="lb">四季</span>
+  </button>
+</nav>
+
+<!-- 专注小面板 -->
+<div class="pop pop-focus" id="popFocus">
+  <h4>专注</h4>
+  <div class="sub">完成一段专注，作物就能多长一截</div>
+  <div class="dur-row" id="durRow">
+    <button data-dur="15"><b>15</b>分钟</button>
+    <button data-dur="25"><b>25</b>分钟</button>
+    <button data-dur="45"><b>45</b>分钟</button>
+    <button data-dur="5"><b>5</b>休息</button>
+  </div>
+  <div class="big-time" id="popTime">25:00</div>
+  <div class="reward" id="popReward"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KlW3bK15GoL90VxE4qNc6k3Znsh" alt="">完成后 +28 养分</div>
+  <div class="pop-btns">
+    <button class="btn btn-green" id="btnStart">开始</button>
+    <button class="btn btn-plain" id="btnResetTimer">重置</button>
+  </div>
+</div>
+
+<!-- 季节小面板 -->
+<div class="pop pop-season" id="popSeason">
+  <h4>换季</h4>
+  <div class="sub">换个季节，农场的样子也跟着变</div>
+  <div class="season-row" id="seasonRow">
+    <button data-season="spring"><i style="background:#F4A8BC"></i>春</button>
+    <button data-season="summer"><i style="background:#8FBF63"></i>夏</button>
+    <button data-season="autumn"><i style="background:#E9954A"></i>秋</button>
+    <button data-season="winter"><i style="background:#9CC8E8"></i>冬</button>
+  </div>
+</div>
+
+<!-- 上拉抽屉 -->
+<section class="sheet" id="sheet">
+  <div class="sheet-head">
+    <div class="head-in">
+      <h2 id="sheetTitle">任务</h2>
+      <button class="sheet-close" id="sheetClose">×</button>
+    </div>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+  <div class="sheet-foot" id="sheetFoot"></div>
+</section>
+
+<div class="modal-root" id="modalRoot"></div>
+<div class="toast-root" id="toastRoot"></div>
+
+<script>
+/* =========================================================
+   素材
+   ========================================================= */
+const BASE = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/';
+const IMG = {
+  dead: BASE + 'VwBwboG5Co7Pt8x4f6ccTLcqn1f',
+  coin: BASE + 'VibqbtFoUoQ11ixmaOgcPrCbnee',
+  leaf: BASE + 'KlW3bK15GoL90VxE4qNc6k3Znsh',
+  memo: BASE + 'GaZJbULJSoSKtVxNP2OcDnp6nce',
+  tomato:     [BASE+'JAmEbIEsQoQosxxnwXIc3pxJnfd', BASE+'DGcFbpdngoqgeXxXOKfc03R7nwV', BASE+'GqZxbJRSEonLzRxbmu8cVroWnAd', BASE+'E2UhbRV3boe70CxCfuJcC10unUe'],
+  corn:       [BASE+'HUhFbSJ67o3ocpxP4FCcryennUg', BASE+'VZPhb9vY4okuO1x9seNcgXDtn3f', BASE+'DI2fbDkUCoESEmxNnMVc4cd5nVb', BASE+'XfgGbT872oDcGJxRgd7c4iMbnkg'],
+  strawberry: [BASE+'XHrAblFG3obRoqxYojWcmJDRnRd', BASE+'DkQvbLCkgoowu3x6Evkc68fDnzf', BASE+'NmLib58EFoQdcWxERvfc6zqBnUg', BASE+'Yq5MbRCCpoLlYLxryB9cu3cQncg'],
+  pumpkin:    [BASE+'O36tbtelSoxPT7x4AHkc4Qx5nth', BASE+'KPxzbAvjLohY8gxIal4crTy5nub', BASE+'OuOJbTzgYosqgnxEgS0cP1a9nJc', BASE+'CD7IbqvLQoqzyoxA4uVcu4H1nPg']
+};
+const THUMB = { tomato:3, strawberry:3, corn:2, pumpkin:3 };
+const ASPECT = { corn:0.832, tomato:1.141, strawberry:1.37, pumpkin:1.332, dead:1.075 };
+const BOXW = 190, BOXH = 170;
+function cropBox(type){
+  const ar = ASPECT[type] || 1;
+  const h = Math.min(BOXH, BOXW/ar);
+  return { w:h*ar, h:h };
+}
+
+/* =========================================================
+   配置
+   ========================================================= */
+const CROPS = {
+  tomato:     { key:'tomato',     name:'番茄', unit:'颗', need:100, sell:30,  seed:0,   tip:'免费种子 · 约 4 个番茄钟' },
+  strawberry: { key:'strawberry', name:'草莓', unit:'盒', need:170, sell:80,  seed:50,  tip:'收益更高 · 约 6 个番茄钟' },
+  corn:       { key:'corn',       name:'玉米', unit:'根', need:280, sell:145, seed:110, tip:'耐着性子种 · 约 10 个番茄钟' },
+  pumpkin:    { key:'pumpkin',    name:'南瓜', unit:'个', need:460, sell:280, seed:210, tip:'压箱底的宝贝 · 约 16 个番茄钟' }
+};
+const CROP_LIST = ['tomato','strawberry','corn','pumpkin'];
+const SEED_ORDER = ['strawberry','corn','pumpkin'];
+const DUR = { 15:15*60000, 25:25*60000, 45:45*60000, 5:5*60000 };
+const LAND_PRICES = [0, 60, 160, 340, 650, 1100];
+const TODO_REWARD = 18;
+const WITHER_MS = 3*24*3600*1000;
+const WARN_MS = 2*24*3600*1000;
+const SAVE_KEY = 'tomatoFarm.save.v2';
+const DAY = 86400000;
+
+/* 各季池塘水面中心（viewBox 1600x900 坐标，由背景图水域连通块实测） */
+const POND = { spring:[1006,62], summer:[1036,62], autumn:[1038,64], winter:[1048,63] };
+
+const SEASONS = {
+  spring:{ name:'春', color:'#F4A8BC', badge:'#F4A8BC' },
+  summer:{ name:'夏', color:'#8FBF63', badge:'#8FBF63' },
+  autumn:{ name:'秋', color:'#E9954A', badge:'#E9954A' },
+  winter:{ name:'冬', color:'#9CC8E8', badge:'#9CC8E8' }
+};
+
+/* 等距网格 */
+const TW = 300, TH = 150, INSET = 0.022;
+const FIELD_X = 800, FIELD_Y = 476;
+let OX = 725, OY = 292.5;
+const LAYOUTS = {
+  1: [[0,0]],
+  2: [[0,0],[1,0]],
+  3: [[0,0],[1,0],[0,1]],
+  4: [[0,0],[1,0],[0,1],[1,1]],
+  5: [[0,0],[1,0],[0,1],[1,1],[2,0]],
+  6: [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]
+};
+function isoPt(u,v){ return [OX + (u-v)*TW/2, OY + (u+v)*TH/2]; }
+function polyPts(c,r,k){
+  const q = (k===undefined?INSET:k);
+  return [isoPt(c+q,r+q), isoPt(c+1-q,r+q), isoPt(c+1-q,r+1-q), isoPt(c+q,r+1-q)]
+    .map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+}
+
+/* =========================================================
+   状态
+   ========================================================= */
+function seasonByMonth(){
+  const m = new Date().getMonth()+1;
+  if(m>=3 && m<=5) return 'spring';
+  if(m>=6 && m<=8) return 'summer';
+  if(m>=9 && m<=11) return 'autumn';
+  return 'winter';
+}
+let memFallback = null;
+function defaultState(){
+  return {
+    v:1, coins:0, nutrients:0,
+    plots: Array.from({length:6}, (_, i) => ({ i, unlocked: i===0, crop:null })),
+    todos: [],
+    dailies: [],
+    memos: [],
+    memoDraft: '',
+    seeds: { strawberry:0, corn:0, pumpkin:0 },
+    barn: { tomato:0, strawberry:0, corn:0, pumpkin:0 },
+    stats: { focusMin:0, sessions:0, harvested:0, days:{} },
+    timer: { mode:'25', totalMs:DUR[25], remain:DUR[25], endTs:0, running:false, task:'' },
+    focusStreak: 0,
+    season: seasonByMonth(),
+    createdAt: Date.now()
+  };
+}
+function load(){
+  let raw=null;
+  try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){ raw = memFallback; }
+  if(!raw) return defaultState();
+  try{
+    const s = JSON.parse(raw);
+    if(!s || s.v !== 1) return defaultState();
+    return Object.assign(defaultState(), s);
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  const raw = JSON.stringify(state);
+  try{ localStorage.setItem(SAVE_KEY, raw); }catch(e){ memFallback = raw; }
+}
+let state = load();
+
+/* =========================================================
+   工具
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmt = n => Number(n).toLocaleString('zh-CN');
+const dayKey = ts => { const d=new Date(ts); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+const stageOf = c => clamp(Math.floor(c.received / (CROPS[c.type].need/4)), 0, 3);
+const isMature = c => c.received >= CROPS[c.type].need;
+const isDead = c => !!c.dead;
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmtTime(ms){
+  const mm = Math.floor(ms/60000), ss = Math.floor((ms%60000)/1000);
+  return String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+}
+
+/* =========================================================
+   音效
+   ========================================================= */
+let actx=null;
+function tone(freq,dur,vol,delay,type){
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    const t0 = actx.currentTime + (delay||0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type||'sine'; o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(vol||.06,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0+dur+.05);
+  }catch(e){}
+}
+const sfxChime = ()=>{ tone(523.25,.5,.06,0); tone(659.25,.5,.05,.12); tone(783.99,.7,.045,.24); };
+const sfxWater = ()=>{ tone(420,.12,.05,0); tone(560,.12,.04,.05); tone(700,.16,.03,.1); };
+const sfxHarvest = ()=>{ tone(660,.14,.06,0,'triangle'); tone(880,.22,.05,.09,'triangle'); };
+const sfxCoin = ()=>{ tone(1046,.1,.045,0,'square'); tone(1318,.18,.035,.07,'square'); };
+const sfxNope = ()=> tone(180,.18,.05,0);
+
+/* =========================================================
+   提示
+   ========================================================= */
+function toast(text, icon){
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = (icon?'<img src="'+icon+'" alt="">':'') + '<span>'+text+'</span>';
+  $('toastRoot').appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function floatText(x,y,text,cls){
+  const el = document.createElement('div');
+  el.className='float '+(cls||'');
+  el.textContent=text; el.style.left=x+'px'; el.style.top=y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1050);
+}
+function floatAtSVG(svgEl, text, cls){
+  const r = svgEl.getBoundingClientRect();
+  floatText(r.left + r.width/2, r.top + r.height*0.15, text, cls);
+}
+function bumpPill(id){ const p=$(id); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+
+/* =========================================================
+   季节
+   ========================================================= */
+function applySeason(season, animate){
+  state.season = season;
+  document.querySelectorAll('.bgimg').forEach(img=>{
+    img.setAttribute('opacity', img.dataset.s === season ? '1' : '0');
+  });
+  const cfg = SEASONS[season];
+  const badge = $('seasonBadge');
+  badge.textContent = cfg.name;
+  badge.style.background = cfg.color;
+  document.querySelectorAll('#seasonRow button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.season === season);
+  });
+  renderWeather(season);
+  const animals = $('animals');
+  if(animals) animals.classList.toggle('winter-hide', season === 'winter');
+  const fish = $('fishGroup');
+  const pond = POND[season] || POND.summer;
+  fish.setAttribute('transform', 'translate('+pond[0]+','+pond[1]+')');
+  fish.style.display = (season === 'winter') ? 'none' : '';
+  renderHUD();
+}
+
+/* =========================================================
+   季节粒子
+   ========================================================= */
+function renderWeather(season){
+  const g = $('weather');
+  const cfg = {
+    spring: { n:22, color:'#F7C3D2', kind:'petal' },
+    summer: { n:16, color:'#FFF3B0', kind:'glow' },
+    autumn: { n:24, color:'#E0993F', kind:'leaf' },
+    winter: { n:40, color:'#FFFFFF', kind:'snow' }
+  }[season] || { n:0 };
+  let out = '';
+  for(let i=0;i<cfg.n;i++){
+    const x = Math.random()*1700 - 50;
+    const dur = (season==='winter'? 9 : 13) + Math.random()*9;
+    const delay = -Math.random()*dur;
+    const s = 0.6 + Math.random()*0.9;
+    const op = 0.5 + Math.random()*0.45;
+    if(cfg.kind === 'petal'){
+      out += '<ellipse class="petal" cx="'+x.toFixed(1)+'" cy="-40" rx="'+(5*s).toFixed(1)+'" ry="'+(3*s).toFixed(1)+'" fill="'+cfg.color+'" opacity="'+op.toFixed(2)+'" style="animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+delay.toFixed(1)+'s"/>';
+    } else if(cfg.kind === 'leaf'){
+      out += '<rect class="petal" x="'+x.toFixed(1)+'" y="-40" width="'+(11*s).toFixed(1)+'" height="'+(7*s).toFixed(1)+'" rx="2" fill="'+cfg.color+'" opacity="'+op.toFixed(2)+'" style="animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+delay.toFixed(1)+'s"/>';
+    } else if(cfg.kind === 'snow'){
+      out += '<circle class="petal" cx="'+x.toFixed(1)+'" cy="-40" r="'+(3.4*s+1.2).toFixed(1)+'" fill="#FFFFFF" stroke="#9FC3DC" stroke-width="1.3" opacity="'+op.toFixed(2)+'" style="animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+delay.toFixed(1)+'s"/>';
+    } else {
+      out += '<circle class="petal" cx="'+x.toFixed(1)+'" cy="'+(Math.random()*800).toFixed(0)+'" r="'+(2.2*s).toFixed(1)+'" fill="#FFF6B0" opacity="'+op.toFixed(2)+'" style="animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+delay.toFixed(1)+'s;animation-name:fallSoft"/>';
+    }
+  }
+  g.innerHTML = out;
+}
+
+/* =========================================================
+   渲染 · 农场
+   ========================================================= */
+let dotBuf = '';
+function bedSVG(i, cell){
+  const p = state.plots[i];
+  const ctr = isoPt(cell[0]+0.5, cell[1]+0.5);
+  const cx = ctr[0], cy = ctr[1];
+  const c = p.crop;
+  const base = polyPts(cell[0], cell[1]);
+  let s = '';
+
+  s += '<polygon points="'+base+'" fill="#3E2A18" opacity=".22" filter="url(#softShadow)" transform="translate(3,11)"/>';
+  s += '<polygon class="bed-top" points="'+base+'" fill="url(#soilTop)"/>';
+  s += '<polygon points="'+base+'" fill="url(#soilDots)"/>';
+  s += '<polygon points="'+base+'" fill="none" stroke="#7E5B3B" stroke-width="1.6" stroke-opacity=".45" stroke-linejoin="round"/>';
+
+  let inner = '';
+  if(!c){
+    inner += '<g transform="translate('+cx+','+(cy+4)+')" pointer-events="none">'
+      + '<g class="plus-anim">'
+      + '<circle r="21" fill="#FBF2DE" fill-opacity=".85" stroke="#6B4B32" stroke-width="2.4" stroke-dasharray="4.5 4.5"/>'
+      + '<path d="M-8 0H8M0-8V8" stroke="#6B4B32" stroke-width="3.2" stroke-linecap="round"/>'
+      + '</g></g>';
+  } else {
+    const cfg = CROPS[c.type];
+    const dead = isDead(c);
+    const mature = isMature(c);
+    const stage = dead ? 0 : stageOf(c);
+    const src = dead ? IMG.dead : IMG[c.type][stage];
+    const pct = clamp(c.received/cfg.need*100, 0, 100);
+    const box = cropBox(dead ? 'dead' : c.type);
+    const baseY = cy + 16;
+    const topY = baseY - box.h;
+    const growRatio = dead ? 0.96 : [0.46, 0.66, 0.84, 0.93][stage];
+    const tagY = baseY - box.h*growRatio - 26;
+
+    inner += '<image class="crop-img" href="'+src+'" x="'+(cx-box.w/2)+'" y="'+topY+'" width="'+box.w+'" height="'+box.h+'" preserveAspectRatio="xMidYMax meet" pointer-events="none"/>';
+
+    if(dead){
+      inner += tagSVG(cx, tagY, '已枯萎', '#B9A995', '#4A3A2A');
+    } else if(mature){
+      inner += tagSVG(cx, tagY, '可收获', '#F2C14E', '#5A3E23', true);
+    } else if(Date.now() - c.lastWatered > WARN_MS){
+      inner += tagSVG(cx, tagY, '缺水', '#EDA96A', '#5A2A00');
+    }
+
+    if(!mature && !dead){
+      inner += '<g transform="translate('+(cx-62)+','+(cy+16)+')" pointer-events="none">'
+        + '<rect width="124" height="12" rx="6" fill="#4A3524" fill-opacity=".38"/>'
+        + '<rect width="'+(124*pct/100).toFixed(1)+'" height="12" rx="6" fill="#8FBF63"/>'
+        + '</g>';
+
+      /* 养分光点：贴在地块两侧的土面上，不挡作物；画在最上层，避免被相邻地块压住 */
+      const n = clamp(Math.ceil(state.nutrients/60), 0, 3);
+      if(n > 0){
+        const spots = n === 1 ? [[-96,-18]] : (n === 2 ? [[-96,-18],[96,-18]] : [[-100,-20],[100,-20],[0,72]]);
+        for(let k=0;k<n;k++){
+          const dx = cx + spots[k][0];
+          const dy = cy + spots[k][1];
+          dotBuf += '<g transform="translate('+dx.toFixed(1)+','+dy.toFixed(1)+')">'
+            + '<g class="ndot" data-water="'+i+'" style="animation-delay:'+(k*0.35).toFixed(2)+'s">'
+            + '<circle class="ndot-halo" r="19" fill="url(#dotHalo)" style="animation-delay:'+(k*0.35).toFixed(2)+'s"/>'
+            + '<circle r="11" fill="#FBF2DE" fill-opacity=".97" stroke="#6B4B32" stroke-width="2"/>'
+            + '<image href="'+IMG.leaf+'" x="-7" y="-8.5" width="14" height="16.5" pointer-events="none"/>'
+            + '</g></g>';
+        }
+      }
+    }
+  }
+
+  return '<g class="bed" data-bed="'+i+'">'
+    + '<g class="lift">'+s+'</g>'
+    + '<polygon points="'+polyPts(cell[0],cell[1],INSET)+'" fill="transparent"/>'
+    + inner
+    + '</g>';
+}
+
+function tagSVG(cx, cy, text, fill, color, anim){
+  const w = text.length*16 + 26;
+  return '<g transform="translate('+cx+','+cy+')" pointer-events="none">'
+    + '<g class="'+(anim?'tag-anim':'')+'">'
+    + '<rect x="'+(-w/2)+'" y="-15" width="'+w+'" height="30" rx="15" fill="'+fill+'" stroke="#6B4B32" stroke-width="2.4"/>'
+    + '<text y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="'+color+'">'+text+'</text>'
+    + '</g></g>';
+}
+
+function renderFarm(){
+  const g = $('farm');
+  const owned = state.plots.filter(p=> p.unlocked);
+  const n = Math.min(6, Math.max(1, owned.length));
+  const lay = LAYOUTS[n] || LAYOUTS[6];
+  const cols = Math.max.apply(null, lay.map(p=>p[0])) + 1;
+  const rows = Math.max.apply(null, lay.map(p=>p[1])) + 1;
+  OX = FIELD_X - (cols - rows) * TW / 4;
+  OY = FIELD_Y - (cols + rows) * TH / 4;
+
+  const items = owned.map((p, idx)=> ({ p, cell: lay[idx] }));
+  items.sort((a,b)=> (a.cell[0]+a.cell[1]) - (b.cell[0]+b.cell[1]) || a.cell[0]-b.cell[0]);
+  dotBuf = '';
+  g.innerHTML = items.map(it=> bedSVG(it.p.i, it.cell)).join('') + dotBuf;
+
+  if(items.length === 1 && !items[0].p.crop){
+    const c = isoPt(0.5, 0.5);
+    g.innerHTML += '<g transform="translate('+c[0]+','+(c[1]-96)+')" pointer-events="none">'
+      + '<g class="tag-anim">'
+      + '<rect x="-106" y="-20" width="212" height="40" rx="20" fill="#FBF2DE" stroke="#6B4B32" stroke-width="2.4"/>'
+      + '<text y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#4A3524">点地块，种下第一颗番茄</text>'
+      + '</g></g>';
+  }
+
+  g.querySelectorAll('[data-bed]').forEach(el=>{
+    el.addEventListener('click', (e)=> onPlotClick(+el.dataset.bed, e));
+  });
+  g.querySelectorAll('[data-water]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      waterPlot(+el.dataset.water, e);
+    });
+  });
+}
+
+/* =========================================================
+   渲染 · 顶栏
+   ========================================================= */
+function renderHUD(){
+  $('coinNum').textContent = fmt(state.coins);
+  $('nutNum').textContent = fmt(state.nutrients);
+  const todayM = (state.stats.days[dayKey(Date.now())]||{}).m || 0;
+  const d = new Date();
+  const wd = ['日','一','二','三','四','五','六'][d.getDay()];
+  $('signSub').textContent = (d.getMonth()+1)+'月'+d.getDate()+'日 周'+wd+' · 今日专注 '+todayM+' 分钟';
+
+  const pend = state.todos.filter(t=>!t.done).length;
+  $('bdTodo').textContent = pend; $('bdTodo').classList.toggle('on', pend>0);
+  const barnTotal = CROP_LIST.reduce((s,k)=> s+state.barn[k], 0);
+  $('bdBarn').textContent = barnTotal; $('bdBarn').classList.toggle('on', barnTotal>0);
+
+  const locked = state.plots.filter(p=>!p.unlocked);
+  const cheapest = locked.length ? Math.min.apply(null, locked.map(p=> LAND_PRICES[p.i])) : Infinity;
+  $('bdShop').classList.toggle('on', state.coins >= cheapest);
+}
+
+/* =========================================================
+   渲染 · 专注面板
+   ========================================================= */
+function renderFocus(){
+  const t = state.timer;
+  const mins = Math.round(t.totalMs/60000);
+  const gain = Math.round(mins*1.1);
+  $('popTime').textContent = fmtTime(t.remain);
+  $('popReward').innerHTML = t.mode === '5'
+    ? '休息一下 · 不产出养分'
+    : '<img src="'+IMG.leaf+'" alt="">完成后 +'+gain+' 养分';
+  $('btnStart').textContent = t.running ? '暂停' : (t.mode === '5' ? '开始休息' : '开始');
+  document.querySelectorAll('#durRow button').forEach(b=>{
+    b.classList.toggle('on', String(b.dataset.dur) === String(t.mode));
+  });
+  const btn = $('btnFocus');
+  btn.classList.toggle('running', t.running);
+  if(t.running){
+    $('dockTime').textContent = fmtTime(t.remain);
+    $('dockRing').style.strokeDashoffset = (100.5*(1 - t.remain/t.totalMs)).toFixed(1);
+  }
+}
+
+/* =========================================================
+   上拉抽屉
+   ========================================================= */
+let sheetKey = null;
+const SHEET_TITLES = { todo:'任务清单', shop:'种子商店', barn:'仓库', memo:'灵感本' };
+function openSheet(key){
+  sheetKey = key;
+  $('sheetTitle').textContent = SHEET_TITLES[key] || '';
+  $('sheet').dataset.k = key;
+  renderSheet();
+  $('sheet').classList.add('open');
+  $('sheetBody').scrollTop = 0;
+  document.querySelectorAll('.dock-btn').forEach(b=> b.classList.toggle('on', b.dataset.sheet === key));
+  closePops();
+}
+function closeSheet(){
+  sheetKey = null;
+  $('sheet').classList.remove('open');
+  document.querySelectorAll('.dock-btn').forEach(b=> b.classList.remove('on'));
+}
+function renderSheet(){
+  if(!sheetKey) return;
+  const body = $('sheetBody');
+  let html = '';
+  if(sheetKey === 'todo') html = todoHTML();
+  if(sheetKey === 'shop') html = shopHTML();
+  if(sheetKey === 'barn') html = barnHTML();
+  if(sheetKey === 'memo') html = memoHTML();
+  body.innerHTML = '<div class="sheet-inner">'+html+'</div>';
+  $('sheetFoot').innerHTML = footHTML();
+  bindSheet();
+}
+
+function todoHTML(){
+  const list = state.todos.slice().sort((a,b)=> a.done===b.done ? b.createdAt-a.createdAt : (a.done?1:-1));
+  let h = '<div class="todo-in"><input id="todoInput" maxlength="60" placeholder="记一件要专注完成的事…"><button id="todoAdd">+</button></div>';
+  h += '<div class="sec-t">今日待办 '+list.filter(t=>!t.done).length+' · 已完成 '+list.filter(t=>t.done).length
+    + (list.some(t=>t.done) ? '<i class="sec-note">完成的明天自动清空</i>' : '') + '</div>';
+  if(!list.length){
+    return h + '<div class="empty empty-sm"><b>🌾</b>还没有任务，勾掉一条换 '+TODO_REWARD+' 点养分</div>'
+      + dailyHTML()
+      + '<div class="hint">勾掉一条任务 = <b>+'+TODO_REWARD+' 养分</b>，养分会变成地里植物周围的光点。点 ▶ 把它设成当前专注任务。</div>';
+  }
+  h += list.map(t =>
+    '<div class="todo '+(t.done?'done':'')+'" data-id="'+t.id+'">'
+    + '<button class="cb" data-act="done"></button>'
+    + '<span class="txt">'+escapeHTML(t.text)+'</span>'
+    + '<div class="acts">'
+    + (t.done?'':'<button class="mini-b" data-act="focus" title="开始专注">▶</button>')
+    + '<button class="mini-b del" data-act="del" title="删除">×</button>'
+    + '</div></div>'
+  ).join('');
+  h += dailyHTML();
+  h += '<div class="hint">勾掉一条任务 = <b>+'+TODO_REWARD+' 养分</b>。点 ▶ 把它设成当前专注任务。</div>';
+  return h;
+}
+
+function dailyHTML(){
+  const today = dayKey(Date.now());
+  const done = state.dailies.filter(d=> d.lastDone === today).length;
+  let h = '<div class="sec-t sec-t-daily">每日计划 <span class="sec-hint">加一次，每天都出现'+(state.dailies.length?(' · 今日 '+done+'/'+state.dailies.length):'')+'</span></div>';
+  h += '<div class="todo-in"><input id="dailyInput" maxlength="40" placeholder="每天都在做的一件事…"><button id="dailyAdd">+</button></div>';
+  if(!state.dailies.length){
+    return h + '<div class="hint">这里只加一次。明天打开还在，勾掉就记一天，断了重新勾就行。</div>';
+  }
+  const yKey = dayKey(Date.now()-86400000);
+  h += '<div class="daily-list">' + state.dailies.map(d=>{
+    const ok = d.lastDone === today;
+    const broke = d.lastDone && d.lastDone !== today && d.lastDone !== yKey;
+    const streak = broke ? 0 : (d.streak||0);
+    return '<div class="daily'+(ok?' done':'')+'" data-did="'+d.id+'">'
+      + '<button class="cb" data-dact="done"></button>'
+      + '<span class="txt">'+escapeHTML(d.text)+'</span>'
+      + (streak>1?'<span class="streak">连续 '+streak+' 天</span>':'<span class="streak streak-new">每天</span>')
+      + '<button class="mini-b del" data-dact="del" title="删除">×</button>'
+      + '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+
+function fmtWhen(ms){
+  const d = new Date(ms), n = new Date();
+  const sameDay = d.toDateString() === n.toDateString();
+  const y = new Date(n.getTime()-86400000).toDateString() === d.toDateString();
+  const hm = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if(sameDay) return '今天 '+hm;
+  if(y) return '昨天 '+hm;
+  return (d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+hm;
+}
+
+function memoCardHTML(m){
+  return '<div class="memo-card" data-mid="'+m.id+'">'
+    + '<div class="memo-meta"><span>'+fmtWhen(m.at)+'</span>'
+    + '<button class="memo-del" data-mdel="'+m.id+'" title="删除">×</button></div>'
+    + '<div class="memo-text">'+escapeHTML(m.text).replace(/\n/g,'<br>')+'</div>'
+    + '</div>';
+}
+
+function memoHTML(){
+  const draft = state.memoDraft || '';
+  let h = '<div class="memo-in">'
+    + '<textarea id="memoInput" maxlength="600" placeholder="想到什么就写下来…不用整理，先记着">'+escapeHTML(draft)+'</textarea>'
+    + '<div class="memo-bar">'
+    + '<button class="memo-mic" id="memoMic" title="语音输入">'
+    + '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
+    + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>'
+    + '<span>说一句</span></button>'
+    + '<span class="memo-tip">Ctrl / ⌘ + Enter 保存</span>'
+    + '<button class="btn btn-green" id="memoAdd">记下来</button></div></div>';
+  const list = state.memos.slice().sort((a,b)=> b.at - a.at);
+  if(!list.length){
+    return h + '<div class="empty"><b>📝</b>还没有记录，随手写一句吧</div>'
+      + '<div class="hint">记下后点卡片就能改。语音按钮支持直接说话转文字。</div>';
+  }
+  h += '<div class="sec-t">一共 <span id="memoCount">'+list.length+'</span> 条 · 点卡片可修改</div><div class="memo-list">';
+  list.forEach(m=>{ h += memoCardHTML(m); });
+  h += '</div>';
+  h += '<div class="hint">只有你自己能看到。没写完的内容会自动存成草稿。</div>';
+  return h;
+}
+
+function shopHTML(){
+  let h = '<div class="sec-t">土地</div><div class="grid g-land">';
+  const ownedCount = state.plots.filter(p=>p.unlocked).length;
+  for(let i=0;i<6;i++){
+    const price = LAND_PRICES[i], owned = state.plots[i].unlocked;
+    const nextUp = !owned && i === ownedCount;   /* 只能挨着开，不能跳着开 */
+    h += '<div class="tile '+(owned?'owned':'')+' '+((owned||(nextUp&&state.coins>=price))?'':'disabled')+'" '
+      + (owned?'':'data-buy-land="'+i+'"')+'>'
+      + '<div class="land-num">'+(i+1)+'</div>'
+      + '<b>'+(owned?'已开垦':'开垦')+'</b>'
+      + (owned?'<span>可种植</span>':'<span class="pr"><img src="'+IMG.coin+'">'+price+'</span>')
+      + '</div>';
+  }
+  h += '</div><div class="sec-t">种子</div><div class="grid g-seed">';
+  CROP_LIST.forEach(k=>{
+    const c = CROPS[k], own = state.seeds[k]||0;
+    const free = k === 'tomato';
+    const canBuy = state.coins >= c.seed;
+    h += '<div class="tile '+(free&&own===0?'':'')+' '+((free||own>0||canBuy)?'':'disabled')+'" data-plant-seed="'+k+'">'
+      + '<img src="'+IMG[k][THUMB[k]]+'" alt="">'
+      + '<b>'+c.name+(own?' ×'+own:'')+'</b>'
+      + '<span>'+c.need+' 养分 → '+c.sell+' 积分</span>'
+      + '<span class="pr">'+(free?'免费':(own>0?'库存':'<img src="'+IMG.coin+'">'+c.seed))+'</span>'
+      + '</div>';
+  });
+  h += '</div><div class="hint">养分靠专注和任务，积分只能卖作物。</div>';
+  return h;
+}
+
+function barnHTML(){
+  const rows = CROP_LIST.filter(k=> state.barn[k]>0);
+  let h = '<div class="sec-t">收获的作物</div>';
+  if(!rows.length){
+    return h + '<div class="empty"><b>🧺</b>仓库还空着，作物成熟后点地块收获</div>';
+  }
+  let total = 0;
+  h += '<div class="grid g-barn">';
+  rows.forEach(k=>{
+    const c = CROPS[k], n = state.barn[k], money = n*c.sell;
+    total += money;
+    h += '<div class="tile" data-sell="'+k+'"><img src="'+IMG[k][THUMB[k]]+'" alt="">'
+      + '<b>'+c.name+' ×'+n+'</b><span>'+c.sell+' 积分/'+c.unit+'</span>'
+      + '<span class="pr"><img src="'+IMG.coin+'">卖 '+money+'</span></div>';
+  });
+  h += '</div>';
+  h += '<div class="total"><span>全部出售可得</span><b><img src="'+IMG.coin+'" alt="">'+fmt(total)+'</b></div>';
+  h += '<div style="display:flex;margin-top:14px"><button class="btn btn-green" id="sellAllBtn" style="flex:1;padding:14px 34px">全部出售</button></div>';
+  h += '<div class="hint">积分可以去商店开垦新地和买种子。</div>';
+  return h;
+}
+
+function footHTML(){
+  const todayM = (state.stats.days[dayKey(Date.now())]||{}).m || 0;
+  const openTodos = state.todos.filter(t=>!t.done).length;
+  const barn = CROP_LIST.reduce((n,k)=> n+state.barn[k], 0);
+  return '<span>今日专注<b>'+todayM+'</b>分钟</span>'
+    + '<span>待办<b>'+openTodos+'</b>条</span>'
+    + '<span>仓库<b>'+barn+'</b>件</span>'
+    + '<span>积分<b>'+fmt(state.coins)+'</b></span>';
+}
+
+function bindSheet(){
+  if(sheetKey === 'todo'){
+    const input = $('todoInput');
+    if(input){
+      input.addEventListener('keydown', e=>{ if(e.key==='Enter') addTodo(); });
+      $('todoAdd').addEventListener('click', addTodo);
+    }
+    document.querySelectorAll('.todo').forEach(row=>{
+      const id = row.dataset.id;
+      row.querySelectorAll('[data-act]').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          e.stopPropagation();
+          const act = btn.dataset.act;
+          if(act==='done') completeTodo(id, row);
+          if(act==='del'){ state.todos = state.todos.filter(t=>t.id!==id); save(); renderSheet(); renderHUD(); }
+          if(act==='focus'){
+            const td = state.todos.find(t=>t.id===id);
+            state.timer.task = td ? td.text : '';
+            save(); toast('已锁定任务，开始专注吧');
+            openPop('focus');
+            renderFocus();
+          }
+        });
+      });
+    });
+  }
+  if(sheetKey === 'todo'){
+    const dInput = $('dailyInput');
+    if(dInput){
+      dInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addDaily(); });
+      $('dailyAdd').addEventListener('click', addDaily);
+    }
+    document.querySelectorAll('.daily').forEach(row=>{
+      const id = row.dataset.did;
+      row.querySelectorAll('[data-dact]').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          e.stopPropagation();
+          if(btn.dataset.dact === 'done') completeDaily(id, row);
+          if(btn.dataset.dact === 'del'){
+            state.dailies = state.dailies.filter(d=> d.id !== id);
+            save(); renderSheet();
+          }
+        });
+      });
+    });
+  }
+  if(sheetKey === 'memo'){
+    const ta = $('memoInput');
+    if(ta){
+      ta.addEventListener('input', ()=>{ state.memoDraft = ta.value; save(); });
+      ta.addEventListener('keydown', e=>{
+        if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); addMemo(); }
+      });
+      $('memoAdd').addEventListener('click', addMemo);
+      const mic = $('memoMic');
+      if(mic) mic.addEventListener('click', e=>{ e.stopPropagation(); toggleMic(); });
+    }
+    document.querySelectorAll('.memo-card').forEach(bindMemoCard);
+  }
+  if(sheetKey === 'shop'){
+    document.querySelectorAll('[data-buy-land]').forEach(b=> b.addEventListener('click', ()=> tryUnlockLand(+b.dataset.buyLand)));
+    document.querySelectorAll('[data-plant-seed]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const k = b.dataset.plantSeed;
+        if(b.classList.contains('disabled')){ sfxNope(); toast('积分不够', IMG.coin); return; }
+        openSeedPlant(k);
+      });
+    });
+  }
+  if(sheetKey === 'barn'){
+    document.querySelectorAll('[data-sell]').forEach(b=> b.addEventListener('click', ()=> sellCrop(b.dataset.sell)));
+    const sa = $('sellAllBtn');
+    if(sa) sa.addEventListener('click', sellAll);
+  }
+}
+
+/* =========================================================
+   业务
+   ========================================================= */
+function addTodo(){
+  const input = $('todoInput');
+  const text = input.value.trim();
+  if(!text) return;
+  state.todos.push({ id:'t'+Date.now()+Math.random().toString(36).slice(2,6), text, done:false, createdAt:Date.now() });
+  input.value=''; save(); renderSheet(); renderHUD();
+}
+
+function addDaily(){
+  const input = $('dailyInput');
+  const text = input.value.trim();
+  if(!text) return;
+  state.dailies.push({ id:'d'+Date.now()+Math.random().toString(36).slice(2,6), text, lastDone:null, streak:0 });
+  input.value=''; save(); renderSheet();
+}
+
+function completeDaily(id, rowEl){
+  const d = state.dailies.find(x=>x.id===id);
+  if(!d) return;
+  const today = dayKey(Date.now());
+  if(d.lastDone === today) return;
+  const y = dayKey(Date.now()-86400000);
+  d.streak = (d.lastDone === y) ? (d.streak||0)+1 : 1;
+  d.lastDone = today;
+  state.nutrients += TODO_REWARD;
+  save();
+  if(rowEl){
+    const r = rowEl.getBoundingClientRect();
+    floatText(r.left + r.width/2, r.top + 6, '+'+TODO_REWARD+' 养分');
+  }
+  bumpPill('nutPill'); sfxWater();
+  toast('今天的「'+d.text+'」完成，连续 '+d.streak+' 天', IMG.leaf);
+  renderAll();
+}
+
+function addMemo(){
+  const el = $('memoInput');
+  const text = (el.value||'').trim();
+  if(!text){ toast('先写点什么'); return; }
+  const memo = { id:'m'+Date.now()+Math.random().toString(36).slice(2,6), text, at:Date.now() };
+  state.memos.push(memo);
+  state.memoDraft = '';
+  save();
+  el.value = '';
+  /* 局部插入，不整页重绘，抽屉保持打开、焦点不跳 */
+  const list = document.querySelector('.memo-list');
+  if(list){
+    list.insertAdjacentHTML('afterbegin', memoCardHTML(memo));
+    bindMemoCard(list.firstElementChild);
+  } else {
+    renderSheet();
+    const again = $('memoInput');
+    if(again){ again.value=''; again.focus(); }
+    bindSheet();
+  }
+  const cnt = $('memoCount');
+  if(cnt) cnt.textContent = state.memos.length;
+  const now = $('memoInput');
+  if(now) now.focus();
+  toast('记下了，继续写也行', IMG.memo);
+}
+
+/* 点卡片正文进入编辑，失焦或 ⌘/Ctrl+Enter 保存，Esc 取消 */
+function bindMemoCard(card){
+  if(!card) return;
+  const id = card.dataset.mid;
+  const textEl = card.querySelector('.memo-text');
+  if(textEl) textEl.addEventListener('click', ()=> startEditMemo(card, id));
+  const del = card.querySelector('[data-mdel]');
+  if(del) del.addEventListener('click', e=>{
+    e.stopPropagation();
+    state.memos = state.memos.filter(m=> m.id !== id);
+    save(); renderSheet();
+  });
+}
+
+function startEditMemo(card, id){
+  if(!card || card.classList.contains('editing')) return;
+  const m = state.memos.find(x=> x.id === id);
+  if(!m) return;
+  const textEl = card.querySelector('.memo-text');
+  if(!textEl) return;
+  const ta = document.createElement('textarea');
+  ta.className = 'memo-edit';
+  ta.maxLength = 600;
+  ta.value = m.text;
+  card.classList.add('editing');
+  textEl.replaceWith(ta);
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  const fit = ()=>{ ta.style.height='auto'; ta.style.height = Math.max(46, ta.scrollHeight)+'px'; };
+  fit();
+  ta.addEventListener('input', fit);
+  ta.addEventListener('keydown', e=>{
+    e.stopPropagation();   /* 编辑时的按键不外泄，避免 Esc 顺带关掉抽屉、空格误触专注 */
+    if(e.key === 'Escape'){ e.preventDefault(); ta.value = m.text; ta.blur(); }
+    if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); ta.blur(); }
+  });
+  ta.addEventListener('blur', ()=>{
+    if(!card.classList.contains('editing')) return;
+    card.classList.remove('editing');
+    const v = ta.value.trim();
+    if(v && v !== m.text){ m.text = v; save(); toast('改好了'); }
+    else if(!v){ toast('内容空了，保留原来的'); }
+    const div = document.createElement('div');
+    div.className = 'memo-text';
+    div.innerHTML = escapeHTML(m.text).replace(/\n/g,'<br>');
+    ta.replaceWith(div);
+    div.addEventListener('click', ()=> startEditMemo(card, id));
+  });
+}
+
+/* 语音输入：浏览器原生识别，边听边往输入框追加 */
+let memoRec = null, memoRecOn = false;
+function setMicUI(on){
+  const b = $('memoMic');
+  if(!b) return;
+  b.classList.toggle('on', on);
+  const tip = b.querySelector('span');
+  if(tip) tip.textContent = on ? '停止' : '说一句';
+}
+function toggleMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('这个浏览器不支持语音输入，用键盘写吧'); return; }
+  if(memoRecOn){ memoRecOn = false; try{ memoRec.stop(); }catch(e){} setMicUI(false); return; }
+  if(!memoRec){
+    memoRec = new SR();
+    memoRec.lang = 'zh-CN';
+    memoRec.continuous = true;
+    memoRec.interimResults = false;
+    memoRec.onresult = e=>{
+      let add = '';
+      for(let i=e.resultIndex; i<e.results.length; i++){
+        if(e.results[i].isFinal) add += e.results[i][0].transcript;
+      }
+      add = add.trim();
+      if(!add) return;
+      const ta = $('memoInput');
+      if(!ta) return;
+      ta.value = (ta.value ? ta.value.replace(/\s+$/,'') + (ta.value.trim() ? '，' : '') : '') + add;
+      state.memoDraft = ta.value; save();
+    };
+    memoRec.onerror = ev=>{
+      memoRecOn = false; setMicUI(false);
+      if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('没有麦克风权限，去浏览器地址栏右侧允许一下');
+      else if(ev.error === 'no-speech') toast('没听到声音，再说一次');
+      else if(ev.error === 'network') toast('语音服务连不上，先用键盘写吧');
+      else toast('语音识别没成功，再试一次');
+    };
+    memoRec.onend = ()=>{
+      if(memoRecOn){ try{ memoRec.start(); }catch(e){ memoRecOn = false; setMicUI(false); } }
+      else setMicUI(false);
+    };
+  }
+  try{
+    memoRec.start(); memoRecOn = true; setMicUI(true);
+  }catch(e){ memoRecOn = false; setMicUI(false); toast('麦克风打不开，检查一下权限'); }
+}
+
+function completeTodo(id, rowEl){
+  const t = state.todos.find(t=>t.id===id);
+  if(!t || t.done) return;
+  t.done = true; t.doneAt = Date.now();
+  state.nutrients += TODO_REWARD;
+  save();
+  if(rowEl){
+    const r = rowEl.getBoundingClientRect();
+    floatText(r.left + r.width/2, r.top + 6, '+'+TODO_REWARD+' 养分');
+  }
+  bumpPill('nutPill'); sfxWater();
+  toast('任务完成，获得 '+TODO_REWARD+' 养分', IMG.leaf);
+  renderAll();
+}
+
+function tryUnlockLand(i){
+  const price = LAND_PRICES[i];
+  if(state.plots[i].unlocked) return;
+  if(state.plots.filter(p=>p.unlocked).length !== i){ sfxNope(); toast('先把前面那块地开垦出来'); return; }
+  if(state.coins < price){ sfxNope(); toast('积分不够，先去仓库卖点作物', IMG.coin); return; }
+  openModal(
+    '<h3>开垦第 '+(i+1)+' 块地</h3>'
+    + '<p class="sub">花费 '+price+' 积分，永久解锁这块荒地，之后可以同时种更多作物。</p>'
+    + '<div class="modal-btns"><button class="btn btn-plain" data-close>再想想</button>'
+    + '<button class="btn btn-green" id="okUnlock">花 '+price+' 积分</button></div>'
+  );
+  $('okUnlock').addEventListener('click', ()=>{
+    if(state.coins < price){ closeModal(); return; }
+    state.coins -= price; state.plots[i].unlocked = true;
+    save(); closeModal(); sfxCoin();
+    toast('第 '+(i+1)+' 块地开垦完成');
+    renderAll();
+  });
+}
+
+function buySeed(k){
+  const c = CROPS[k];
+  if(state.coins < c.seed){ sfxNope(); return; }
+  state.coins -= c.seed;
+  state.seeds[k] = (state.seeds[k]||0)+1;
+  save(); sfxCoin();
+  toast('买到 '+c.name+' 种子 ×1', IMG.coin);
+  renderAll();
+}
+
+function onPlotClick(i, ev){
+  const p = state.plots[i];
+  const el = document.querySelector('.bed[data-bed="'+i+'"]');
+  if(!p.unlocked){ openSheet('shop'); return; }
+  const c = p.crop;
+  if(!c){ openPlantModal(i); return; }
+  if(isDead(c)){
+    openModal(
+      '<h3>这株'+CROPS[c.type].name+'已经枯萎了</h3>'
+      + '<p class="sub">超过 3 天没有获得任何养分供给，作物会枯死。清理残株后可以重新播种。</p>'
+      + '<div class="modal-btns"><button class="btn btn-plain" data-close>先留着</button>'
+      + '<button class="btn btn-red" id="okClear">清理残株</button></div>'
+    );
+    $('okClear').addEventListener('click', ()=>{
+      p.crop = null; save(); closeModal(); renderAll(); toast('地块已清理');
+    });
+    return;
+  }
+  if(isMature(c)){ harvest(i, el); return; }
+  waterPlot(i, ev);
+}
+
+/* 灌溉：直接给养分，只弹数字 */
+function waterPlot(i, ev){
+  const p = state.plots[i], c = p.crop;
+  if(!c) return;
+  const cfg = CROPS[c.type];
+  const remain = cfg.need - c.received;
+  if(remain <= 0) return;
+  if(state.nutrients < 1){ sfxNope(); toast('养分不够，先专注一段或勾掉一条任务', IMG.leaf); return; }
+  const amount = Math.min(state.nutrients, remain);
+  state.nutrients -= amount;
+  c.received += amount;
+  c.lastWatered = Date.now();
+  save();
+  sfxWater();
+
+  let px, py;
+  if(ev && ev.clientX !== undefined && (ev.clientX || ev.clientY)){
+    px = ev.clientX; py = ev.clientY - 12;
+  } else {
+    const ctrEl = document.querySelector('.bed[data-bed="'+i+'"]');
+    const r = ctrEl ? ctrEl.getBoundingClientRect() : { left:innerWidth/2, top:innerHeight/2, width:0, height:0 };
+    px = r.left + r.width/2; py = r.top + r.height/2 - 20;
+  }
+  floatText(px, py, '+'+Math.round(amount)+' 养分');
+
+  renderAll();
+  if(isMature(c)) setTimeout(()=> toast(CROPS[c.type].name+'成熟了，点地块收获', IMG[c.type][THUMB[c.type]]), 280);
+}
+
+function harvest(i, el){
+  const p = state.plots[i], c = p.crop, cfg = CROPS[c.type];
+  state.barn[c.type] = (state.barn[c.type]||0)+1;
+  state.stats.harvested++;
+  p.crop = null;
+  save(); sfxHarvest();
+  if(el) floatAtSVG(el, '收获 +1');
+  toast('收获 '+cfg.name+' ×1，去仓库出售吧', IMG[c.type][THUMB[c.type]]);
+  renderAll();
+}
+
+function sellCrop(k){
+  const n = state.barn[k];
+  if(!n) return;
+  const cfg = CROPS[k], money = n*cfg.sell;
+  state.coins += money; state.barn[k] = 0;
+  save(); sfxCoin();
+  toast('卖出 '+cfg.name+' ×'+n+'，获得 '+money+' 积分', IMG.coin);
+  renderAll();
+}
+
+function sellAll(){
+  let money=0, count=0;
+  CROP_LIST.forEach(k=>{
+    if(state.barn[k]){ money += state.barn[k]*CROPS[k].sell; count += state.barn[k]; state.barn[k]=0; }
+  });
+  if(!count) return;
+  state.coins += money;
+  save(); sfxCoin();
+  toast('卖出 '+count+' 件作物，获得 '+money+' 积分', IMG.coin);
+  renderAll();
+}
+
+/* =========================================================
+   种植
+   ========================================================= */
+function openSeedPlant(k){
+  const empties = state.plots.filter(p=> p.unlocked && !p.crop);
+  if(!empties.length){ toast('没有空地了，先去开垦一块', IMG.coin); return; }
+  if(empties.length === 1){ plant(empties[0].i, k); return; }
+  openPlantModal(null, k);
+}
+
+function openPlantModal(plotIndex, presetCrop){
+  let h = '<h3>'+(presetCrop? '选择空地种下'+CROPS[presetCrop].name : '选择种子')+'</h3>'
+    + '<p class="sub">'+(presetCrop? '这块地要种在哪一片？' : '种下后，专注和完成任务获得的养分会给作物提供生长养分。')+'</p>';
+  if(presetCrop){
+    h += '<div class="seed-grid">';
+    state.plots.filter(p=> p.unlocked).forEach(p=>{
+      h += '<div class="seed" data-plot="'+p.i+'">'
+        + '<img src="'+IMG[presetCrop][THUMB[presetCrop]]+'" alt="">'
+        + '<b>第 '+(p.i+1)+' 块地</b>'
+        + '<span>'+(p.crop ? (isMature(p.crop)?'已成熟':'生长中') : '空着')+'</span>'
+        + '</div>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="seed-grid">';
+    CROP_LIST.forEach(k=>{
+      const c = CROPS[k], own = state.seeds[k]||0;
+      const free = k === 'tomato';
+      const canBuy = state.coins >= c.seed;
+      const disabled = !free && own<=0 && !canBuy;
+      let label = free ? '免费' : (own>0 ? '库存 ×'+own : '<img src="'+IMG.coin+'" alt="">'+c.seed);
+      h += '<div class="seed'+(disabled?' lock':'')+'" data-plant="'+k+'">'
+        + '<img src="'+IMG[k][THUMB[k]]+'" alt="">'
+        + '<b>'+c.name+'</b><span>需 '+c.need+' 养分<br>售 '+c.sell+' 积分</span>'
+        + '<div class="pr">'+label+'</div></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="modal-btns"><button class="btn btn-plain" data-close>取消</button></div>';
+  openModal(h);
+  document.querySelectorAll('[data-plant]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(el.classList.contains('lock')){ sfxNope(); toast('积分不够买这个种子', IMG.coin); return; }
+      if(plotIndex === null || plotIndex === undefined){
+        const empties = state.plots.filter(p=> p.unlocked && !p.crop);
+        if(!empties.length){ closeModal(); toast('没有空地了'); return; }
+        plant(empties[0].i, el.dataset.plant);
+      } else {
+        plant(plotIndex, el.dataset.plant);
+      }
+    });
+  });
+  document.querySelectorAll('[data-plot]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const idx = +el.dataset.plot;
+      if(state.plots[idx].crop){ closeModal(); toast('这块地已经有作物了'); return; }
+      plant(idx, presetCrop);
+    });
+  });
+}
+
+function plant(i, k){
+  const p = state.plots[i], c = CROPS[k];
+  if(!p || !p.unlocked || p.crop) return;
+  if(k !== 'tomato'){
+    if((state.seeds[k]||0) > 0){ state.seeds[k]--; }
+    else if(state.coins >= c.seed){ state.coins -= c.seed; }
+    else { sfxNope(); return; }
+  }
+  p.crop = { type:k, received:0, plantedAt:Date.now(), lastWatered:Date.now(), dead:false };
+  save(); closeModal(); sfxHarvest();
+  toast('种下了'+c.name+'，点植物周围的光点浇养分', IMG[k][0]);
+  renderAll();
+}
+
+/* =========================================================
+   计时
+   ========================================================= */
+function setDuration(mode){
+  const t = state.timer;
+  if(t.running) return;
+  t.mode = String(mode);
+  t.totalMs = DUR[mode]; t.remain = DUR[mode]; t.endTs = 0;
+  save(); renderFocus();
+}
+function startPause(){
+  const t = state.timer;
+  if(t.running){
+    t.running = false;
+    t.remain = Math.max(0, t.endTs - Date.now());
+    save(); tone(440,.1,.04,0); renderAll(); return;
+  }
+  t.running = true;
+  t.endTs = Date.now() + t.remain;
+  save(); tone(660,.12,.05,0); renderAll();
+}
+function resetTimer(){
+  const t = state.timer;
+  t.running = false; t.endTs = 0; t.remain = t.totalMs;
+  save(); renderAll();
+}
+/* 已完成的任务只在当天留着，到了第二天自动清零（没做完的保留） */
+function pruneDoneTodos(today){
+  const dk = today || dayKey(Date.now());
+  const before = state.todos.length;
+  state.todos = state.todos.filter(t=> !(t.done && dayKey(t.doneAt || t.createdAt || Date.now()) !== dk));
+  return before - state.todos.length;
+}
+let seenDay = null;
+function rollDayIfNeeded(){
+  const dk = dayKey(Date.now());
+  if(seenDay === null){ seenDay = dk; return; }
+  if(dk === seenDay) return;
+  seenDay = dk;
+  const cleared = pruneDoneTodos(dk);
+  save(); renderAll();
+  if(cleared) toast('新的一天，昨天完成的任务已经清空了');
+}
+
+function tick(){
+  rollDayIfNeeded();
+  const t = state.timer;
+  if(!t.running) return;
+  const left = t.endTs - Date.now();
+  if(left <= 0){ finishSession(); return; }
+  t.remain = left;
+  $('popTime').textContent = fmtTime(left);
+  $('dockTime').textContent = fmtTime(left);
+  $('dockRing').style.strokeDashoffset = (100.5*(1 - left/t.totalMs)).toFixed(1);
+  if(Math.floor(left/1000)%5===0) save();
+}
+function finishSession(){
+  const t = state.timer;
+  t.running = false; t.endTs = 0;
+  if(t.mode !== '5'){
+    const mins = Math.round(t.totalMs/60000);
+    const gain = Math.round(mins*1.1);
+    state.nutrients += gain;
+    state.stats.focusMin += mins;
+    state.stats.sessions += 1;
+    const k = dayKey(Date.now());
+    if(!state.stats.days[k]) state.stats.days[k] = { m:0, s:0 };
+    state.stats.days[k].m += mins; state.stats.days[k].s += 1;
+    sfxChime(); bumpPill('nutPill');
+    toast('专注完成，获得 '+gain+' 养分', IMG.leaf);
+    state.focusStreak = (state.focusStreak||0)+1;
+    if(state.focusStreak % 4 === 0){
+      t.mode = '5'; t.totalMs = DUR[5]; t.remain = DUR[5];
+      toast('连续 4 个番茄，休息 5 分钟吧');
+    } else {
+      t.mode = '25'; t.totalMs = DUR[25]; t.remain = DUR[25];
+    }
+  } else {
+    tone(440,.3,.05,0); tone(550,.4,.04,.18);
+    toast('休息结束，回来继续种地吧');
+    t.mode='25'; t.totalMs=DUR[25]; t.remain=DUR[25];
+  }
+  save(); renderAll();
+}
+
+/* =========================================================
+   枯萎
+   ========================================================= */
+function checkWither(){
+  let changed = false;
+  const now = Date.now();
+  state.plots.forEach(p=>{
+    const c = p.crop;
+    if(!c || c.dead || isMature(c)) return;
+    if(now - c.lastWatered > WITHER_MS){
+      c.dead = true; changed = true;
+      toast(CROPS[c.type].name+' 缺水超过 3 天，枯萎了');
+    }
+  });
+  if(changed){ save(); renderAll(); }
+}
+
+/* =========================================================
+   弹窗 / 浮层
+   ========================================================= */
+function openModal(html){
+  const root = $('modalRoot');
+  root.innerHTML = '<div class="mask"><div class="modal">'+html+'</div></div>';
+  root.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', closeModal));
+  root.querySelector('.mask').addEventListener('click', e=>{ if(e.target.classList.contains('mask')) closeModal(); });
+}
+function closeModal(){ $('modalRoot').innerHTML=''; }
+
+function openPop(key){
+  closePops(key);
+  const el = key === 'focus' ? $('popFocus') : $('popSeason');
+  el.classList.add('open');
+  $('btnFocus').classList.toggle('on', key==='focus');
+  $('btnSeason').classList.toggle('on', key==='season');
+  if(key === 'focus') renderFocus();
+}
+function closePops(keep){
+  if(keep !== 'focus'){ $('popFocus').classList.remove('open'); $('btnFocus').classList.remove('on'); }
+  if(keep !== 'season'){ $('popSeason').classList.remove('open'); $('btnSeason').classList.remove('on'); }
+}
+
+/* =========================================================
+   总渲染
+   ========================================================= */
+function renderAll(){
+  renderHUD();
+  renderFarm();
+  renderFocus();
+  renderSheet();
+}
+
+/* =========================================================
+   事件
+   ========================================================= */
+document.querySelectorAll('.dock-btn[data-sheet]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const k = b.dataset.sheet;
+    if(sheetKey === k) closeSheet(); else openSheet(k);
+  });
+});
+$('btnFocus').addEventListener('click', ()=>{
+  $('popFocus').classList.contains('open') ? closePops() : openPop('focus');
+});
+$('btnSeason').addEventListener('click', ()=>{
+  $('popSeason').classList.contains('open') ? closePops() : openPop('season');
+});
+/* 用 composedPath 判断点击起点：即使该节点在本次点击中被重绘移除（如点"记下来"后列表重建），
+   也能认出这次点击来自抽屉内部，不会误关抽屉 */
+document.addEventListener('click', e=>{
+  const path = e.composedPath ? e.composedPath() : [e.target];
+  const hit = sel => path.some(n=> n && n.nodeType===1 && n.matches && n.matches(sel));
+  if(sheetKey && !hit('.sheet') && !hit('.dock') && !hit('.pop') && !hit('.modal-root')){
+    closeSheet();
+  }
+  /* 小面板（专注、四季）点外面就收起，和抽屉一个规矩 */
+  if(!hit('.pop') && !hit('.dock') && !hit('.modal-root')) closePops();
+});
+$('sheetClose').addEventListener('click', closeSheet);
+
+
+document.querySelectorAll('#durRow button').forEach(b=>{
+  b.addEventListener('click', ()=> setDuration(b.dataset.dur));
+});
+$('btnStart').addEventListener('click', startPause);
+$('btnResetTimer').addEventListener('click', resetTimer);
+
+document.querySelectorAll('#seasonRow button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    if(b.dataset.season === state.season) return;
+    applySeason(b.dataset.season, true);
+    save();
+    toast('换到'+SEASONS[b.dataset.season].name+'天了');
+  });
+});
+
+$('btnHelp').addEventListener('click', ()=>{
+  openModal(
+    '<h3>番茄农场 · 玩法</h3><p class="sub">把专注变成看得见的收成。</p><ul class="rules">'
+    + '<li><b>养分</b>专注一段、勾掉一条任务都会产出养分，它们会落在地块前面的空地上，晃着小叶子。</li>'
+    + '<li><b>灌溉</b>点亮小叶子就把养分全部灌进这株作物，屏幕上会直接告诉你加了多少。点地块本身也行。</li>'
+    + '<li><b>积分</b>只有把收获的作物在仓库里卖掉才有积分，用来开垦土地和买种子。</li>'
+    + '<li><b>枯萎</b>作物超过 3 天没有得到任何养分就会枯死，要清理残株重新播种。</li>'
+    + '<li><b>四季</b>左上角四色轮可以换季节，农场的样子和飘的东西都会变。</li>'
+    + '</ul><div class="modal-btns"><button class="btn btn-green" data-close>回去种地</button></div>'
+  );
+});
+
+$('btnReset').addEventListener('click', ()=>{
+  openModal(
+    '<h3>重置农场</h3><p class="sub">会清空积分、作物、任务和专注记录，回到只有一块地的初始状态，无法撤销。</p>'
+    + '<div class="modal-btns"><button class="btn btn-plain" data-close>取消</button>'
+    + '<button class="btn btn-red" id="okReset">确认重置</button></div>'
+  );
+  $('okReset').addEventListener('click', ()=>{
+    state = defaultState(); save(); closeModal(); renderAll();
+    applySeason(state.season);
+    toast('农场已重置');
+  });
+});
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){ closeModal(); closeSheet(); closePops(); return; }
+  const tag = (e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea') return;
+  if(e.code === 'Space'){ e.preventDefault(); startPause(); }
+});
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
+
+/* =========================================================
+   启动
+   ========================================================= */
+(function restore(){
+  const t = state.timer;
+  if(t.running && t.endTs && t.endTs <= Date.now()){ finishSession(); }
+  else if(t.running && t.endTs){ t.remain = Math.max(0, t.endTs - Date.now()); }
+})();
+applySeason(state.season || seasonByMonth());
+seenDay = dayKey(Date.now());
+if(pruneDoneTodos()) save();
+checkWither();
+renderAll();
+setInterval(tick, 250);
+setInterval(()=>{ save(); checkWither(); }, 30000);
+save();
+</script>
+</body>
+</html>

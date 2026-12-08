@@ -1,0 +1,7 @@
+{
+  "name": "expression-universe-restored",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node --env-file-if-exists=.env server.cjs", "check": "node --check app.js && node --check server.cjs && node --check netlify/functions/evaluate-answer.cjs" },
+  "engines": { "node": ">=22" }
+}
